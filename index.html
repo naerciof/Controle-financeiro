@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanças" />
-  <title>Projeção Financeira v4</title>
+  <title>Projeção Financeira v5</title>
   <link rel="manifest" id="manifest-placeholder" />
   <link rel="icon" id="icon-placeholder" type="image/svg+xml" />
   <style>
@@ -194,7 +194,7 @@
       border-color: #fecaca;
     }
     .item-card.past {
-      opacity: 0.72;
+      opacity: 0.75;
       background: #f1f5f9;
     }
     .row-between {
@@ -572,6 +572,20 @@
       </div>
     </div>
 
+    <!-- Switch para visualizar lançamentos passados na lista de ocorrências -->
+    <div class="card" style="padding: 10px 14px; margin-top: 6px;">
+      <div class="row-between">
+        <div>
+          <span style="font-size:0.85rem; font-weight:600;">Mostrar lançamentos passados</span>
+          <div id="sub-lanc-passados" style="font-size:0.73rem; color:var(--muted);">Ocultos por padrão</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-mostrar-lanc-passados" onchange="renderizarTudo()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
     <div class="row-between" style="margin: 12px 0 8px 0;">
       <h3 style="font-size:0.95rem; margin:0;" id="titulo-lista-ocorrencias">Ocorrências</h3>
       <span id="contador-ocorrencias" style="font-size:0.78rem; color:var(--muted); font-weight:600;"></span>
@@ -635,7 +649,7 @@
       <strong style="color:var(--text);">Dicas de Uso:</strong><br/>
       • <strong>Alterar Duração da Recorrência:</strong> Ao editar um grupo recorrente, você pode aumentar ou reduzir a quantidade de parcelas/ocorrências (Y vezes) ou alterar a data final da série.<br/>
       • <strong>Escopo de Alteração no Grupo:</strong> Ao modificar um grupo recorrente, o app pergunta se deseja aplicar as mudanças <strong>somente nas ocorrências futuras</strong> ou em <strong>todas as ocorrências</strong>.<br/>
-      • <strong>Resumo Diário Limpo:</strong> Datas anteriores a hoje ficam ocultas automaticamente no Diário, com um interruptor rápido caso queira revisá-las.
+      • <strong>Listas Limpas:</strong> Lançamentos e dias anteriores a hoje ficam ocultos automaticamente no Diário e nos Lançamentos, com um interruptor rápido caso queira revisá-los.
     </div>
   </section>
 </div>
@@ -895,7 +909,7 @@ document.getElementById('manifest-placeholder').href = URL.createObjectURL(new B
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const swCode = `
-    const CACHE = 'financas-v4';
+    const CACHE = 'financas-v5';
     self.addEventListener('install', e => {
       e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
       self.skipWaiting();
@@ -926,7 +940,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 // ==========================================
-// 2. UTILITÁRIOS DE DATA E MOEDA
+// 2. UTILITÁRIOS DE DATA, MOEDA E NORMALIZAÇÃO
 // ==========================================
 function parseISODate(str) {
   const [y, m, d] = str.split('-').map(Number);
@@ -964,9 +978,9 @@ function formatarDataBR(isoStr) {
 }
 
 // ==========================================
-// 3. DADOS INICIAIS UNIFICADOS
+// 3. DADOS INICIAIS E GARANTIA DE IDS ÚNICOS
 // ==========================================
-const STORAGE_KEY = 'financas_v4_data';
+const STORAGE_KEY = 'financas_v5_data';
 
 function criarEstadoPadraoPlanilha() {
   let nextId = 1;
@@ -1038,7 +1052,7 @@ function criarEstadoPadraoPlanilha() {
     });
   });
 
-  // 4) Depósitos e Resgates de Poupança unificados em movimentos (sem recorrência)
+  // 4) Depósitos e Resgates de Poupança
   const poupancaInicial = [
     { tipo: 'DEPOSITO_POUPANCA', data: '2026-12-10', descricao: 'Depósito na Poupança - Dez', valor: 300.00 },
     { tipo: 'DEPOSITO_POUPANCA', data: '2027-01-07', descricao: 'Depósito na Poupança - Jan', valor: 300.00 },
@@ -1066,6 +1080,29 @@ function criarEstadoPadraoPlanilha() {
   };
 }
 
+function normalizarIntegridadeEstado(obj) {
+  if (!obj || !Array.isArray(obj.movimentos)) return criarEstadoPadraoPlanilha();
+  // Garante que cada movimento tenha um ID numérico estritamente único (evita colisão de IDs)
+  const vistos = new Set();
+  let maxId = 0;
+  obj.movimentos.forEach(m => {
+    const numId = Number(m.id);
+    if (!isNaN(numId) && numId > maxId) maxId = numId;
+  });
+  obj.movimentos.forEach(m => {
+    let numId = Number(m.id);
+    if (isNaN(numId) || numId <= 0 || vistos.has(numId)) {
+      maxId += 1;
+      m.id = maxId;
+    } else {
+      m.id = numId;
+    }
+    vistos.add(m.id);
+    m.grupo = (m.grupo || '').trim();
+  });
+  return obj;
+}
+
 let estado = carregarEstado();
 let abaAtual = 'resumo';
 let filtroMovAtual = 'TODOS';
@@ -1075,13 +1112,18 @@ let blocoGruposExpandido = false;
 
 function carregarEstado() {
   try {
-    const salvo = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('financas_v3_data');
-    if (salvo) return JSON.parse(salvo);
+    const salvo = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('financas_v4_data') || localStorage.getItem('financas_v3_data');
+    if (salvo) {
+      const normalizado = normalizarIntegridadeEstado(JSON.parse(salvo));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizado));
+      return normalizado;
+    }
   } catch (e) {}
   return criarEstadoPadraoPlanilha();
 }
 
 function salvarEstado() {
+  normalizarIntegridadeEstado(estado);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
 }
 
@@ -1404,7 +1446,7 @@ function renderizarTudo() {
   const gruposArr = Array.from(gruposMap.values());
   elFiltroGrupos.innerHTML = `<button class="pill pill-group ${filtroGrupoAtual === 'TODOS' ? 'active' : ''}" onclick="setFiltroGrupo('TODOS')">Todos os Grupos</button>` +
     gruposArr.map(g => `
-      <button class="pill pill-group ${filtroGrupoAtual === g.nome ? 'active' : ''}" onclick="setFiltroGrupo('${g.nome.replace(/'/g, "\'")}')">
+      <button class="pill pill-group ${filtroGrupoAtual === g.nome ? 'active' : ''}" onclick="setFiltroGrupo('${g.nome.replace(/'/g, "\\'")}')">
         🏷️ ${g.nome} (${g.qtd})
       </button>
     `).join('');
@@ -1421,21 +1463,21 @@ function renderizarTudo() {
       const isEntrada = g.tipo.startsWith('ENTRADA');
       return `
         <div class="row-between" style="padding:8px 0; border-bottom:1px solid var(--border);">
-          <div style="cursor:pointer; flex:1;" onclick="setFiltroGrupo('${g.nome.replace(/'/g, "\'")}')">
+          <div style="cursor:pointer; flex:1;" onclick="setFiltroGrupo('${g.nome.replace(/'/g, "\\'")}')">
             <div style="font-weight:700; font-size:0.86rem;">
               ${g.nome} <span class="badge ${isEntrada ? 'badge-green' : 'badge-red'}">${g.qtd}x</span>
             </div>
             <div class="item-sub">Soma total: ${formatarMoeda(g.total)} • <em>Toque para filtrar</em></div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-icon-sm" onclick="abrirModalEditarGrupo('${g.nome.replace(/'/g, "\'")}')">Editar Grupo</button>
+            <button class="btn-icon-sm" onclick="abrirModalEditarGrupo('${g.nome.replace(/'/g, "\\'")}')">Editar Grupo</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  // Lista de Ocorrências Individuais
+  // Lista de Ocorrências Individuais (com switch para mostrar/ocultar lançamentos passados)
   const metaTipos = {
     ENTRADA_FIXA: { label: 'Entrada Fixa', badge: 'badge-green', sinal: '+' },
     SAIDA_FIXA: { label: 'Saída Fixa', badge: 'badge-red', sinal: '-' },
@@ -1445,9 +1487,19 @@ function renderizarTudo() {
     RESGATE_POUPANCA: { label: 'Resgate Poupança', badge: 'badge-purple', sinal: '←' }
   };
 
-  const movsFiltrados = estado.movimentos
+  const mostrarLancPassados = document.getElementById('chk-mostrar-lanc-passados').checked;
+
+  const movsBaseFiltrados = estado.movimentos
     .filter(m => filtroMovAtual === 'TODOS' || m.tipo === filtroMovAtual)
-    .filter(m => filtroGrupoAtual === 'TODOS' || m.grupo === filtroGrupoAtual)
+    .filter(m => filtroGrupoAtual === 'TODOS' || m.grupo === filtroGrupoAtual);
+
+  const qtdLancPassados = movsBaseFiltrados.filter(m => m.data < hojeISO).length;
+  document.getElementById('sub-lanc-passados').textContent = mostrarLancPassados
+    ? `Exibindo todos (${qtdLancPassados} lançamentos anteriores a hoje)`
+    : `${qtdLancPassados} lançamentos anteriores a hoje ocultos`;
+
+  const movsFiltrados = movsBaseFiltrados
+    .filter(m => mostrarLancPassados || m.data >= hojeISO)
     .sort((a, b) => a.data.localeCompare(b.data));
 
   document.getElementById('titulo-lista-ocorrencias').textContent = filtroGrupoAtual === 'TODOS'
@@ -1455,28 +1507,34 @@ function renderizarTudo() {
     : `Grupo: ${filtroGrupoAtual}`;
   document.getElementById('contador-ocorrencias').textContent = `${movsFiltrados.length} registros`;
 
-  document.getElementById('lista-ocorrencias').innerHTML = movsFiltrados.map(m => {
-    const meta = metaTipos[m.tipo];
-    return `
-      <div class="item-card">
-        <div class="row-between">
-          <div style="flex:1;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="badge ${meta.badge}">${meta.label}</span>
-              ${m.grupo ? `<span class="badge" style="background:#f1f5f9; color:#334155; cursor:pointer;" onclick="setFiltroGrupo('${m.grupo.replace(/'/g, "\'")}')">🏷️ ${m.grupo}</span>` : ''}
+  if (movsFiltrados.length === 0) {
+    document.getElementById('lista-ocorrencias').innerHTML = `<div class="card item-sub" style="text-align:center;">Nenhum lançamento futuro encontrado com os filtros atuais. Ative "Mostrar lançamentos passados" acima se desejar visualizar registros anteriores.</div>`;
+  } else {
+    document.getElementById('lista-ocorrencias').innerHTML = movsFiltrados.map(m => {
+      const meta = metaTipos[m.tipo];
+      const isPassado = m.data < hojeISO;
+      return `
+        <div class="item-card ${isPassado ? 'past' : ''}">
+          <div class="row-between">
+            <div style="flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="badge ${meta.badge}">${meta.label}</span>
+                ${isPassado ? `<span class="badge badge-gray">PASSADO</span>` : ''}
+                ${m.grupo ? `<span class="badge" style="background:#f1f5f9; color:#334155; cursor:pointer;" onclick="setFiltroGrupo('${m.grupo.replace(/'/g, "\\'")}')">🏷️ ${m.grupo}</span>` : ''}
+              </div>
+              <div class="item-title" style="margin-top:4px;">${m.descricao}</div>
+              <div class="item-sub">${formatarDataBR(m.data)}</div>
+              <div style="font-weight:800; margin-top:4px; color:var(--primary);">${meta.sinal} ${formatarMoeda(Number(m.valor))}</div>
             </div>
-            <div class="item-title" style="margin-top:4px;">${m.descricao}</div>
-            <div class="item-sub">${formatarDataBR(m.data)}</div>
-            <div style="font-weight:800; margin-top:4px; color:var(--primary);">${meta.sinal} ${formatarMoeda(Number(m.valor))}</div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn-icon-sm" onclick="abrirModalEditarItem(${m.id})">Editar</button>
-            <button class="btn-danger-sm" onclick="iniciarExclusaoItem(${m.id})">Excluir</button>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="btn-icon-sm" onclick="abrirModalEditarItem(${m.id})">Editar</button>
+              <button class="btn-danger-sm" onclick="iniciarExclusaoItem(${m.id})">Excluir</button>
+            </div>
           </div>
         </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   // Aba Poupança / Economia
   const movsPoupanca = estado.movimentos
@@ -1615,7 +1673,6 @@ function setFiltroMov(tipo, btn) {
   renderizarTudo();
 }
 
-// Ao selecionar um grupo, ajusta automaticamente a categoria pertinente para não abrir vazio
 function setFiltroGrupo(nomeGrupo) {
   if (filtroGrupoAtual === nomeGrupo || nomeGrupo === 'TODOS') {
     filtroGrupoAtual = 'TODOS';
@@ -1676,7 +1733,7 @@ function salvarNovoLancamento() {
     return alert('Informe um Agrupamento / Label para identificar esta série fixa.');
   }
 
-  let nextId = Math.max(0, ...estado.movimentos.map(m => m.id)) + 1;
+  let nextId = Math.max(0, ...estado.movimentos.map(m => Number(m.id) || 0)) + 1;
 
   if (!isFixo) {
     estado.movimentos.push({
@@ -1738,11 +1795,12 @@ function salvarNovoLancamento() {
 
 // --- EDITAR OCORRÊNCIA INDIVIDUAL ---
 function abrirModalEditarItem(id) {
-  const item = estado.movimentos.find(m => m.id === id);
+  const numId = Number(id);
+  const item = estado.movimentos.find(m => Number(m.id) === numId);
   if (!item) return;
   const isFixo = item.tipo === 'ENTRADA_FIXA' || item.tipo === 'SAIDA_FIXA';
 
-  document.getElementById('edit-item-id').value = item.id;
+  document.getElementById('edit-item-id').value = String(item.id);
   document.getElementById('edit-item-grupo').value = item.grupo || '';
   document.getElementById('edit-item-desc').value = item.descricao;
   document.getElementById('edit-item-data').value = item.data;
@@ -1751,7 +1809,7 @@ function abrirModalEditarItem(id) {
   document.getElementById('edit-box-grupo').style.display = isFixo ? 'block' : 'none';
 
   const temProximas = isFixo && item.grupo && estado.movimentos.some(
-    m => m.id !== item.id && m.grupo === item.grupo && m.data >= item.data
+    m => Number(m.id) !== numId && m.grupo === item.grupo && m.data >= item.data
   );
 
   const boxEscopo = document.getElementById('edit-box-escopo');
@@ -1762,14 +1820,15 @@ function abrirModalEditarItem(id) {
 }
 
 function salvarEdicaoItem() {
-  const id = parseInt(document.getElementById('edit-item-id').value, 10);
-  const item = estado.movimentos.find(m => m.id === id);
+  const id = Number(document.getElementById('edit-item-id').value);
+  const item = estado.movimentos.find(m => Number(m.id) === id);
   if (!item) return;
 
+  const isFixo = item.tipo === 'ENTRADA_FIXA' || item.tipo === 'SAIDA_FIXA';
   const desc = document.getElementById('edit-item-desc').value.trim();
   const novaData = document.getElementById('edit-item-data').value;
   const novoValor = parseFloat(document.getElementById('edit-item-valor').value);
-  const novoGrupo = document.getElementById('edit-item-grupo').value.trim();
+  const novoGrupo = isFixo ? document.getElementById('edit-item-grupo').value.trim() : '';
   const escopo = document.getElementById('edit-item-escopo').value;
 
   if (!desc || !novaData || isNaN(novoValor)) {
@@ -1779,15 +1838,15 @@ function salvarEdicaoItem() {
   const dataOriginal = item.data;
   const grupoOriginal = item.grupo;
 
-  if (escopo === 'PROXIMOS' && grupoOriginal) {
+  if (isFixo && escopo === 'PROXIMOS' && grupoOriginal) {
     const diffDias = Math.round((parseISODate(novaData) - parseISODate(dataOriginal)) / (1000 * 60 * 60 * 24));
     let count = 0;
 
     estado.movimentos.forEach(m => {
-      if (m.grupo === grupoOriginal && m.data >= dataOriginal) {
+      if (m.grupo === grupoOriginal && (Number(m.id) === id || m.data > dataOriginal || (m.data === dataOriginal && Number(m.id) >= id))) {
         m.grupo = novoGrupo;
         m.valor = novoValor;
-        if (m.id === item.id) {
+        if (Number(m.id) === id) {
           m.descricao = desc;
           m.data = novaData;
         } else if (diffDias !== 0) {
@@ -1812,21 +1871,22 @@ function salvarEdicaoItem() {
 
 // --- EXCLUIR OCORRÊNCIA ---
 function iniciarExclusaoItem(id) {
-  const item = estado.movimentos.find(m => m.id === id);
+  const numId = Number(id);
+  const item = estado.movimentos.find(m => Number(m.id) === numId);
   if (!item) return;
 
   const isFixo = item.tipo === 'ENTRADA_FIXA' || item.tipo === 'SAIDA_FIXA';
   const proximas = (isFixo && item.grupo)
-    ? estado.movimentos.filter(m => m.id !== item.id && m.grupo === item.grupo && m.data >= item.data)
+    ? estado.movimentos.filter(m => Number(m.id) !== numId && m.grupo === item.grupo && m.data >= item.data)
     : [];
 
   if (proximas.length > 0) {
-    document.getElementById('del-item-id').value = item.id;
+    document.getElementById('del-item-id').value = String(item.id);
     document.getElementById('del-item-texto').innerHTML =
       `Você está excluindo <strong>${item.descricao}</strong> (${formatarDataBR(item.data)}) do grupo <strong>${item.grupo}</strong>.<br/><br/>Existem mais <strong>${proximas.length}</strong> ocorrências futuras neste grupo. O que deseja fazer?`;
     document.getElementById('modal-excluir-item').classList.add('open');
   } else {
-    estado.movimentos = estado.movimentos.filter(m => m.id !== id);
+    estado.movimentos = estado.movimentos.filter(m => Number(m.id) !== numId);
     salvarEstado();
     renderizarTudo();
     mostrarToast('Lançamento excluído');
@@ -1834,19 +1894,19 @@ function iniciarExclusaoItem(id) {
 }
 
 function confirmarExclusaoItem(escopo) {
-  const id = parseInt(document.getElementById('del-item-id').value, 10);
-  const item = estado.movimentos.find(m => m.id === id);
+  const id = Number(document.getElementById('del-item-id').value);
+  const item = estado.movimentos.find(m => Number(m.id) === id);
   if (!item) return fecharModais();
 
   if (escopo === 'PROXIMOS' && item.grupo) {
     const antes = estado.movimentos.length;
     estado.movimentos = estado.movimentos.filter(
-      m => !(m.grupo === item.grupo && m.data >= item.data)
+      m => !(m.grupo === item.grupo && (Number(m.id) === id || m.data > item.data || (m.data === item.data && Number(m.id) >= id)))
     );
     const removidos = antes - estado.movimentos.length;
     mostrarToast(`${removidos} ocorrências excluídas!`);
   } else {
-    estado.movimentos = estado.movimentos.filter(m => m.id !== id);
+    estado.movimentos = estado.movimentos.filter(m => Number(m.id) !== id);
     mostrarToast('Ocorrência excluída!');
   }
 
@@ -1855,7 +1915,7 @@ function confirmarExclusaoItem(escopo) {
   fecharModais();
 }
 
-// --- EDITAR GRUPO COMPLETO (COM ESCOPO FUTURAS/TODAS E ALTERAÇÃO DE DURAÇÃO) ---
+// --- EDITAR GRUPO COMPLETO (CORRIGIDO: SEM DUPLICAR OU SOBRESCREVER REGISTROS ANTIGOS) ---
 function inferirFrequenciaGrupo(itens) {
   if (itens[0] && itens[0].freq) return itens[0].freq;
   if (itens.length >= 2) {
@@ -1926,21 +1986,31 @@ function salvarEdicaoGrupo() {
   if (!novoNome) return alert('O nome do grupo não pode ficar vazio.');
 
   const hojeISO = getHojeISO();
+
+  // Deduplica por ID antes de processar para evitar qualquer duplicidade prévia
+  const mapaIds = new Map();
+  estado.movimentos.forEach(m => mapaIds.set(Number(m.id), m));
+  estado.movimentos = Array.from(mapaIds.values());
+
   const todosDoGrupo = estado.movimentos
     .filter(m => m.grupo === antigo)
     .sort((a, b) => a.data.localeCompare(b.data));
 
   if (todosDoGrupo.length === 0) return fecharModais();
 
+  // Separa estritamente os passados (intocáveis quando escopo === 'FUTURAS') e os alvos
   const passados = escopo === 'FUTURAS' ? todosDoGrupo.filter(m => m.data < hojeISO) : [];
-  let alvo = escopo === 'FUTURAS' ? todosDoGrupo.filter(m => m.data >= hojeISO) : [...todosDoGrupo];
+  const idsPassados = new Set(passados.map(m => Number(m.id)));
+  let alvo = escopo === 'FUTURAS'
+    ? todosDoGrupo.filter(m => !idsPassados.has(Number(m.id)))
+    : [...todosDoGrupo];
 
   const novoValor = novoValorStr !== '' ? parseFloat(novoValorStr) : null;
   const novoDia = novoDiaStr !== '' ? Math.min(31, Math.max(1, parseInt(novoDiaStr, 10))) : null;
   const freq = inferirFrequenciaGrupo(todosDoGrupo);
   const template = alvo[alvo.length - 1] || todosDoGrupo[todosDoGrupo.length - 1];
 
-  // 1. Atualizar atributos existentes no escopo alvo
+  // 1. Atualiza apenas os atributos dos itens no escopo alvo (preservando IDs e sem tocar nos passados)
   alvo.forEach(m => {
     m.grupo = novoNome;
     if (novoValor !== null && !isNaN(novoValor)) m.valor = novoValor;
@@ -1953,8 +2023,8 @@ function salvarEdicaoGrupo() {
   });
   alvo.sort((a, b) => a.data.localeCompare(b.data));
 
-  // 2. Ajustar duração (quantidade de ocorrências ou nova data final)
-  let nextId = Math.max(0, ...estado.movimentos.map(m => m.id)) + 1;
+  // 2. Ajustar duração (quantidade de ocorrências ou nova data final) somente dentro do escopo
+  let nextId = Math.max(0, ...estado.movimentos.map(m => Number(m.id) || 0)) + 1;
   const dataAnchorStr = alvo.length > 0 ? alvo[0].data : (hojeISO > template.data ? hojeISO : template.data);
   let dataAnchor = parseISODate(dataAnchorStr);
   if (novoDia !== null && !isNaN(novoDia)) {
@@ -1975,7 +2045,7 @@ function salvarEdicaoGrupo() {
           tipo: template.tipo,
           grupo: novoNome,
           freq,
-          descricao: `${novoNome} (${i + 1})`,
+          descricao: `${novoNome} (${passados.length + i + 1})`,
           data: toISODate(dt),
           valor: valorBase
         });
@@ -1986,23 +2056,21 @@ function salvarEdicaoGrupo() {
     if (!dataFimStr) return alert('Informe a nova data final.');
     const dataFim = parseISODate(dataFimStr);
 
-    // Mantém os que estão até dataFim
     alvo = alvo.filter(m => m.data <= dataFimStr);
 
-    // Gera novas ocorrências se dataFim for posterior à última data atual
     const valorBase = (novoValor !== null && !isNaN(novoValor)) ? novoValor : Number(template.valor);
     let idx = alvo.length;
     while (idx < 500) {
       const dt = avancarDataPorFreq(dataAnchor, idx, freq);
       if (dt > dataFim) break;
       const dtIso = toISODate(dt);
-      if (!alvo.some(x => x.data === dtIso)) {
+      if (!alvo.some(x => x.data === dtIso) && !passados.some(x => x.data === dtIso)) {
         alvo.push({
           id: nextId++,
           tipo: template.tipo,
           grupo: novoNome,
           freq,
-          descricao: `${novoNome} (${idx + 1})`,
+          descricao: `${novoNome} (${passados.length + idx + 1})`,
           data: dtIso,
           valor: valorBase
         });
@@ -2011,8 +2079,9 @@ function salvarEdicaoGrupo() {
     }
   }
 
-  // Reconstruir movimentos substituindo o grupo antigo
-  const outrosMovimentos = estado.movimentos.filter(m => m.grupo !== antigo);
+  // Substitui exata e unicamente os registros deste grupo pelo conjunto atualizado (passados intactos + alvo)
+  const idsGrupoAntigo = new Set(todosDoGrupo.map(m => Number(m.id)));
+  const outrosMovimentos = estado.movimentos.filter(m => !idsGrupoAntigo.has(Number(m.id)));
   estado.movimentos = [...outrosMovimentos, ...passados, ...alvo];
 
   if (filtroGrupoAtual === antigo) filtroGrupoAtual = novoNome;
@@ -2086,7 +2155,7 @@ function importarJSON(e) {
     try {
       const obj = JSON.parse(ev.target.result);
       if (obj.parametros && obj.movimentos) {
-        estado = obj;
+        estado = normalizarIntegridadeEstado(obj);
         salvarEstado();
         renderizarTudo();
         mostrarToast('Backup restaurado com sucesso!');
