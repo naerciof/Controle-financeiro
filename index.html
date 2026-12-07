@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanças 365d" />
-  <title>Projeção Financeira 365d</title>
+  <title>Projeção Financeira 365d v2</title>
   <link rel="manifest" id="manifest-placeholder" />
   <link rel="icon" id="icon-placeholder" type="image/svg+xml" />
   <style>
@@ -27,6 +27,8 @@
       --red-bg: #fee2e2;
       --blue: #1d4ed8;
       --blue-bg: #dbeafe;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
       --nav-height: 68px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -35,7 +37,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(var(--nav-height) + 16px);
+      padding-bottom: calc(var(--nav-height) + 24px);
     }
     header {
       position: sticky;
@@ -51,13 +53,13 @@
     }
     header h1 {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
     header .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     .btn-header {
       background: rgba(255,255,255,0.18);
@@ -65,7 +67,7 @@
       color: #fff;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -100,21 +102,21 @@
       border: none;
     }
     .kpi-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      opacity: 0.8;
+      opacity: 0.85;
       margin-bottom: 4px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .kpi-value {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
     }
     .kpi-card.full .kpi-value { font-size: 1.55rem; }
-    .kpi-sub { font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+    .kpi-sub { font-size: 0.72rem; opacity: 0.85; margin-top: 2px; }
 
-    /* Chart Card */
+    /* Cards & Filters */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -147,6 +149,31 @@
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
+    /* Segmented Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     /* Lists */
     .item-card {
       background: var(--card);
@@ -166,7 +193,7 @@
       gap: 8px;
     }
     .item-title { font-weight: 700; font-size: 0.92rem; }
-    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -177,34 +204,13 @@
     .badge-green { background: var(--green-bg); color: var(--green); }
     .badge-red { background: var(--red-bg); color: var(--red); }
     .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
 
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
     .text-blue { color: var(--blue); }
 
-    /* Forms */
-    .form-group { margin-bottom: 12px; }
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
-    }
+    /* Buttons */
     .btn {
       width: 100%;
       padding: 12px;
@@ -212,7 +218,7 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -223,15 +229,54 @@
       color: var(--text);
       margin-top: 8px;
     }
+    .btn-icon-sm {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .btn-danger-sm {
       background: var(--red-bg);
       color: var(--red);
       border: none;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
     }
 
     /* Switch */
@@ -287,14 +332,14 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 700;
       cursor: pointer;
-      padding: 6px 8px;
+      padding: 6px 4px;
       flex: 1;
     }
     .nav-btn.active { color: var(--primary); }
-    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn svg { width: 21px; height: 21px; }
 
     /* Modal */
     .modal-backdrop {
@@ -313,7 +358,7 @@
       max-width: 720px;
       border-radius: 20px 20px 0 0;
       padding: 20px 16px 28px 16px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
     .fab {
@@ -345,7 +390,7 @@
       padding: 10px 14px;
       border-radius: 12px;
       margin-bottom: 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -385,8 +430,8 @@
 <header>
   <h1>Projeção Financeira 365d</h1>
   <div class="header-actions">
-    <button class="btn-header" onclick="exportarJSON()" title="Fazer backup dos dados">Backup</button>
-    <button class="btn-header" onclick="document.getElementById('fileImport').click()" title="Restaurar backup">Restaurar</button>
+    <button class="btn-header" onclick="exportarJSON()">Backup</button>
+    <button class="btn-header" onclick="document.getElementById('fileImport').click()">Restaurar</button>
     <input type="file" id="fileImport" accept=".json" style="display:none" onchange="importarJSON(event)" />
   </div>
 </header>
@@ -395,11 +440,13 @@
 
 <div class="container">
   <div id="install-banner">
-    <span><strong>Instalar App:</strong> Adicione à tela inicial do seu Pixel 10 para acesso rápido e offline.</span>
+    <span><strong>Instalar App:</strong> Adicione à tela inicial do Pixel 10 para uso offline.</span>
     <button id="btn-install-pwa">Instalar</button>
   </div>
 
-  <!-- ABA 1: RESUMO MENSAL -->
+  <!-- ========================================== -->
+  <!-- ABA 1: RESUMO & GRÁFICO                    -->
+  <!-- ========================================== -->
   <section id="tab-resumo" class="tab-section active">
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -415,7 +462,7 @@
       <div class="kpi-card full">
         <div class="kpi-label">Patrimônio Líquido Final</div>
         <div class="kpi-value" id="kpi-patrimonio">R$ 0,00</div>
-        <div class="kpi-sub" id="kpi-economia">Economia líquida anual: R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-economia">Variação da poupança: R$ 0,00</div>
       </div>
     </div>
 
@@ -423,7 +470,7 @@
       <div class="card-title">Evolução Patrimonial (12 Meses)</div>
       <canvas id="chartPatrimonio"></canvas>
       <div class="legend">
-        <span><i class="dot" style="background:#0f766e"></i> Patrimônio Total</span>
+        <span><i class="dot" style="background:#0f766e"></i> Patrimônio</span>
         <span><i class="dot" style="background:#3b82f6"></i> Conta Corrente</span>
         <span><i class="dot" style="background:#f59e0b"></i> Poupança</span>
       </div>
@@ -433,10 +480,12 @@
     <div id="lista-resumo-mensal"></div>
   </section>
 
-  <!-- ABA 2: PROJEÇÃO DIÁRIA (365 DIAS) -->
+  <!-- ========================================== -->
+  <!-- ABA 2: PROJEÇÃO DIÁRIA (365 DIAS)          -->
+  <!-- ========================================== -->
   <section id="tab-diario" class="tab-section">
     <div class="card row-between" style="padding: 10px 14px;">
-      <span style="font-size:0.88rem; font-weight:600;">Apenas dias com movimentação</span>
+      <span style="font-size:0.86rem; font-weight:600;">Apenas dias com movimentação</span>
       <label class="switch">
         <input type="checkbox" id="chk-apenas-mov" checked onchange="renderizarTudo()">
         <span class="slider"></span>
@@ -445,124 +494,265 @@
     <div id="lista-projecao-diaria"></div>
   </section>
 
-  <!-- ABA 3: CONTAS FIXAS -->
-  <section id="tab-fixas" class="tab-section">
-    <div class="card row-between" style="background: var(--primary-light); border:none;">
-      <span style="font-weight:700; color:var(--primary-dark);">Total Mensal Ativo</span>
-      <span style="font-weight:800; font-size:1.1rem; color:var(--primary-dark);" id="total-fixas-ativas">R$ 0,00</span>
+  <!-- ========================================== -->
+  <!-- ABA 3: MOVIMENTAÇÕES (FIXAS E VARIÁVEIS)   -->
+  <!-- ========================================== -->
+  <section id="tab-movimentos" class="tab-section">
+    <!-- Filtro por Tipo -->
+    <div class="pills" id="filtro-movimentos">
+      <button class="pill active" onclick="setFiltroMov('TODOS', this)">Todos</button>
+      <button class="pill" onclick="setFiltroMov('ENTRADA_FIXA', this)">Entradas Fixas</button>
+      <button class="pill" onclick="setFiltroMov('SAIDA_FIXA', this)">Saídas Fixas</button>
+      <button class="pill" onclick="setFiltroMov('ENTRADA_VARIAVEL', this)">Entradas Variáveis</button>
+      <button class="pill" onclick="setFiltroMov('SAIDA_VARIAVEL', this)">Saídas Variáveis</button>
     </div>
-    <div id="lista-contas-fixas"></div>
+
+    <!-- Gerenciamento em Lote por Grupo (Label) -->
+    <div class="card" style="padding: 12px 14px;">
+      <div class="card-title" style="margin-bottom: 6px;">
+        <span>Grupos Recorrentes (Labels)</span>
+        <span style="font-size:0.75rem; color:var(--muted); font-weight:normal;">Editar ou excluir série</span>
+      </div>
+      <div id="lista-grupos-recorrentes"></div>
+    </div>
+
+    <div class="row-between" style="margin: 12px 0 8px 0;">
+      <h3 style="font-size:0.95rem; margin:0;">Ocorrências Individuais</h3>
+      <span id="contador-ocorrencias" style="font-size:0.78rem; color:var(--muted); font-weight:600;"></span>
+    </div>
+    <div id="lista-ocorrencias"></div>
   </section>
 
-  <!-- ABA 4: LANÇAMENTOS VARIÁVEIS -->
-  <section id="tab-variaveis" class="tab-section">
+  <!-- ========================================== -->
+  <!-- ABA 4: ECONOMIA / POUPANÇA                 -->
+  <!-- ========================================== -->
+  <section id="tab-poupanca" class="tab-section">
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Despesas Variáveis</div>
-        <div class="kpi-value text-red" id="tot-var-desp">R$ 0,00</div>
+        <div class="kpi-label">Total Guardado (+)</div>
+        <div class="kpi-value text-green" id="poup-total-depositos">R$ 0,00</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Receitas Extras</div>
-        <div class="kpi-value text-green" id="tot-var-rec">R$ 0,00</div>
+        <div class="kpi-label">Total Resgatado (-)</div>
+        <div class="kpi-value text-red" id="poup-total-resgates">R$ 0,00</div>
+      </div>
+      <div class="kpi-card full" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);">
+        <div class="kpi-label">Saldo Projetado na Poupança (365d)</div>
+        <div class="kpi-value" id="poup-saldo-final">R$ 0,00</div>
+        <div class="kpi-sub" id="poup-saldo-inicial-sub">Saldo inicial: R$ 0,00</div>
       </div>
     </div>
-    <div id="lista-lancamentos-variaveis"></div>
+
+    <button class="btn" style="background:#1d4ed8; margin-bottom:12px;" onclick="abrirModalPoupanca()">
+      + Registrar Depósito ou Resgate
+    </button>
+
+    <h3 style="font-size:0.95rem; margin: 10px 0 8px 0;">Histórico e Programação da Poupança</h3>
+    <div id="lista-poupanca"></div>
   </section>
 
-  <!-- ABA 5: CONFIGURAÇÕES & SALÁRIO -->
+  <!-- ========================================== -->
+  <!-- ABA 5: CONFIGURAÇÕES GERAIS                -->
+  <!-- ========================================== -->
   <section id="tab-config" class="tab-section">
     <div class="card">
-      <div class="card-title">Parâmetros Financeiros</div>
+      <div class="card-title">Parâmetros Base do Ciclo</div>
       <div class="form-group">
         <label>Data de Início da Projeção (365 dias)</label>
         <input type="date" id="cfg-inicio" />
       </div>
-      <div class="form-group">
-        <label>Data do 1º Salário Quinzenal</label>
-        <input type="date" id="cfg-primeiro-salario" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Saldo Inicial Conta (R$)</label>
+          <input type="number" step="0.01" id="cfg-saldo-conta" />
+        </div>
+        <div class="form-group">
+          <label>Saldo Inicial Poupança (R$)</label>
+          <input type="number" step="0.01" id="cfg-saldo-poupanca" />
+        </div>
       </div>
-      <div class="form-group">
-        <label>Salário Líquido a cada 14 dias (R$)</label>
-        <input type="number" step="0.01" id="cfg-salario" />
-      </div>
-      <div class="form-group">
-        <label>Saldo Inicial em Conta Corrente (R$)</label>
-        <input type="number" step="0.01" id="cfg-saldo-conta" />
-      </div>
-      <div class="form-group">
-        <label>Saldo Inicial na Poupança (R$)</label>
-        <input type="number" step="0.01" id="cfg-saldo-poupanca" />
-      </div>
-      <button class="btn" onclick="salvarConfiguracoes()">Salvar e Recalcular</button>
+      <button class="btn" onclick="salvarConfiguracoesBase()">Atualizar Parâmetros Base</button>
       <button class="btn btn-outline" onclick="restaurarPadraoPlanilha()">Restaurar Dados Originais da Planilha</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">Cronograma de Salários Quinzenais (26 Ciclos)</div>
-      <div id="lista-salarios-quinzenais" style="max-height: 280px; overflow-y: auto;"></div>
+    <div class="card" style="font-size:0.82rem; color:var(--muted); line-height:1.45;">
+      <strong style="color:var(--text);">Como funciona agora:</strong><br/>
+      • <strong>Entradas/Saídas Fixas:</strong> Geram ocorrências individuais na aba <em>Lançamentos</em> vinculadas a um <strong>Grupo (Label)</strong>. Você pode editar uma data/valor específico sem afetar os outros meses, ou editar/excluir o grupo inteiro.<br/>
+      • <strong>Entradas/Saídas Variáveis:</strong> Lançamentos únicos com opção de editar e excluir.<br/>
+      • <strong>Poupança:</strong> Controle separado de depósitos (saem da conta e vão para a poupança) e resgates (voltam para a conta).
     </div>
   </section>
 </div>
 
 <!-- BOTÃO FLUTUANTE (+) -->
-<button id="fab-add" class="fab" onclick="abrirModalAtual()">+</button>
+<button id="fab-add" class="fab" onclick="abrirModalNovoLancamento()">+</button>
 
-<!-- MODAL NOVA CONTA FIXA -->
-<div id="modal-fixa" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+<!-- ========================================== -->
+<!-- MODAL: NOVO LANÇAMENTO (FIXO OU VARIÁVEL)  -->
+<!-- ========================================== -->
+<div id="modal-novo" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
   <div class="modal-sheet">
     <div class="row-between" style="margin-bottom:12px;">
-      <strong style="font-size:1.05rem;">Nova Conta Fixa Mensal</strong>
+      <strong style="font-size:1.05rem;">Novo Lançamento</strong>
       <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
     </div>
+
     <div class="form-group">
-      <label>Descrição</label>
-      <input type="text" id="fixa-desc" placeholder="Ex: Aluguel, Internet, Academia" />
+      <label>Classificação</label>
+      <select id="novo-tipo" onchange="atualizarCamposModalNovo()">
+        <option value="ENTRADA_FIXA">Entrada Fixa (Recorrente)</option>
+        <option value="SAIDA_FIXA">Saída Fixa (Recorrente)</option>
+        <option value="ENTRADA_VARIAVEL">Entrada Variável (Única)</option>
+        <option value="SAIDA_VARIAVEL">Saída Variável (Única)</option>
+      </select>
     </div>
+
+    <div class="form-group" id="grp-label-grupo">
+      <label>Grupo / Label (para editar ou excluir toda a série depois)</label>
+      <input type="text" id="novo-grupo" placeholder="Ex: Salário Quinzenal, Aluguel, Financiamento" />
+    </div>
+
     <div class="form-group">
-      <label>Categoria</label>
-      <input type="text" id="fixa-cat" value="Moradia" />
+      <label>Descrição da Ocorrência</label>
+      <input type="text" id="novo-desc" placeholder="Ex: Salário Quinta-feira, Conta de Luz" />
     </div>
-    <div class="form-group">
-      <label>Dia do Vencimento (1 a 31)</label>
-      <input type="number" min="1" max="31" id="fixa-dia" value="10" />
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" step="0.01" id="novo-valor" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label id="lbl-novo-data">Data de Início / Data</label>
+        <input type="date" id="novo-data" />
+      </div>
     </div>
-    <div class="form-group">
-      <label>Valor Mensal (R$)</label>
-      <input type="number" step="0.01" id="fixa-valor" placeholder="0.00" />
+
+    <!-- Opções de Recorrência (apenas para Fixas) -->
+    <div id="box-recorrencia" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div class="form-group">
+        <label>Frequência de Repetição</label>
+        <select id="novo-freq">
+          <option value="QUINZENAL">Quinzenal (a cada 14 dias — ex: toda 5ª feira)</option>
+          <option value="MENSAL">Mensal (mesmo dia todo mês)</option>
+          <option value="SEMANAL">Semanal (a cada 7 dias)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Duração da Série</label>
+        <select id="novo-modo-fim" onchange="toggleModoFim('novo')">
+          <option value="VEZES">Repetir Y vezes (quantidade de ocorrências)</option>
+          <option value="ATE_DATA">Repetir até uma data final</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="novo-box-vezes" style="margin-bottom:0;">
+        <label>Quantidade de Ocorrências (Y vezes)</label>
+        <input type="number" min="1" max="365" id="novo-vezes" value="12" />
+      </div>
+
+      <div class="form-group" id="novo-box-ate-data" style="display:none; margin-bottom:0;">
+        <label>Data Final</label>
+        <input type="date" id="novo-data-fim" />
+      </div>
     </div>
-    <button class="btn" onclick="adicionarContaFixa()">Adicionar Conta Fixa</button>
+
+    <button class="btn" onclick="salvarNovoLancamento()">Gerar / Salvar Lançamento</button>
   </div>
 </div>
 
-<!-- MODAL NOVO LANÇAMENTO VARIÁVEL -->
-<div id="modal-variavel" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+<!-- ========================================== -->
+<!-- MODAL: EDITAR OCORRÊNCIA INDIVIDUAL        -->
+<!-- ========================================== -->
+<div id="modal-editar-item" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
   <div class="modal-sheet">
     <div class="row-between" style="margin-bottom:12px;">
-      <strong style="font-size:1.05rem;">Novo Lançamento Variável</strong>
+      <strong style="font-size:1.05rem;">Editar Ocorrência Individual</strong>
       <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
     </div>
+    <input type="hidden" id="edit-item-id" />
     <div class="form-group">
-      <label>Data</label>
-      <input type="date" id="var-data" />
+      <label>Grupo / Label</label>
+      <input type="text" id="edit-item-grupo" placeholder="Opcional (vazio = avulso)" />
     </div>
     <div class="form-group">
       <label>Descrição</label>
-      <input type="text" id="var-desc" placeholder="Ex: Fatura Cartão, Aporte Poupança" />
+      <input type="text" id="edit-item-desc" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="edit-item-data" />
+      </div>
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" step="0.01" id="edit-item-valor" />
+      </div>
+    </div>
+    <button class="btn" onclick="salvarEdicaoItem()">Salvar Alteração Individual</button>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: EDITAR GRUPO INTEIRO (LABEL)        -->
+<!-- ========================================== -->
+<div id="modal-editar-grupo" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:1.05rem;">Editar Grupo Completo</strong>
+      <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
+    </div>
+    <input type="hidden" id="edit-grupo-nome-antigo" />
+    <div class="form-group">
+      <label>Novo Nome do Grupo (Label)</label>
+      <input type="text" id="edit-grupo-nome-novo" />
     </div>
     <div class="form-group">
-      <label>Tipo de Movimentação</label>
-      <select id="var-tipo">
-        <option value="DESPESA_VARIAVEL">Despesa Variável (Reduz Conta Corrente)</option>
-        <option value="RECEITA_EXTRA">Receita Extra (Aumenta Conta Corrente)</option>
-        <option value="DEPOSITO_POUPANCA">Depósito Poupança (Transfere p/ Poupança)</option>
-        <option value="RESGATE_POUPANCA">Resgate Poupança (Transfere p/ Conta)</option>
+      <label>Novo Valor para TODAS as ocorrências do grupo (R$)</label>
+      <input type="number" step="0.01" id="edit-grupo-valor" placeholder="Deixe vazio para manter os valores atuais" />
+    </div>
+    <div class="form-group">
+      <label>Ajustar Dia do Mês de todas as ocorrências (1 a 31, opcional)</label>
+      <input type="number" min="1" max="31" id="edit-grupo-dia" placeholder="Ex: 15 (deixe vazio para não alterar datas)" />
+    </div>
+    <button class="btn" onclick="salvarEdicaoGrupo()">Aplicar em Todo o Grupo</button>
+    <button class="btn btn-outline" style="color:var(--red); border-color:#fecaca;" onclick="excluirGrupoAtual()">Excluir Todas as Ocorrências deste Grupo</button>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: ECONOMIA / POUPANÇA                 -->
+<!-- ========================================== -->
+<div id="modal-poupanca" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:1.05rem;" id="titulo-modal-poupanca">Movimentação na Poupança</strong>
+      <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
+    </div>
+    <input type="hidden" id="poup-edit-id" />
+    <div class="form-group">
+      <label>Operação</label>
+      <select id="poup-tipo">
+        <option value="DEPOSITO">Guardar na Poupança (Sai da Conta → Vai p/ Poupança)</option>
+        <option value="RESGATE">Resgatar da Poupança (Sai da Poupança → Volta p/ Conta)</option>
       </select>
     </div>
     <div class="form-group">
-      <label>Valor (R$) — aceita negativo para estorno/ajuste</label>
-      <input type="number" step="0.01" id="var-valor" placeholder="0.00" />
+      <label>Descrição</label>
+      <input type="text" id="poup-desc" placeholder="Ex: Reserva de Emergência, Meta Viagem" />
     </div>
-    <button class="btn" onclick="adicionarLancamentoVariavel()">Adicionar Lançamento</button>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="poup-data" />
+      </div>
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" step="0.01" id="poup-valor" placeholder="0.00" />
+      </div>
+    </div>
+    <button class="btn" style="background:#1d4ed8;" onclick="salvarMovimentoPoupanca()">Salvar na Poupança</button>
   </div>
 </div>
 
@@ -576,13 +766,13 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
     <span>365 Dias</span>
   </button>
-  <button class="nav-btn" onclick="mudarAba('fixas', this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
-    <span>Fixas</span>
-  </button>
-  <button class="nav-btn" onclick="mudarAba('variaveis', this)">
+  <button class="nav-btn" onclick="mudarAba('movimentos', this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-    <span>Variáveis</span>
+    <span>Lançamentos</span>
+  </button>
+  <button class="nav-btn" onclick="mudarAba('poupanca', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2h0V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg>
+    <span>Poupança</span>
   </button>
   <button class="nav-btn" onclick="mudarAba('config', this)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -592,7 +782,7 @@
 
 <script>
 // ==========================================
-// 1. PWA MANIFEST & SERVICE WORKER DINÂMICO
+// 1. PWA MANIFEST & SERVICE WORKER
 // ==========================================
 const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M128 340l85-95 65 65 106-130" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="384" cy="180" r="24" fill="#5eead4"/></svg>`;
 const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
@@ -610,28 +800,24 @@ const manifestObj = {
     { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
   ]
 };
-const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-document.getElementById('manifest-placeholder').href = URL.createObjectURL(manifestBlob);
+document.getElementById('manifest-placeholder').href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' }));
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const swCode = `
-    const CACHE = 'financas-365d-v1';
+    const CACHE = 'financas-365d-v2';
     self.addEventListener('install', e => {
       e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
       self.skipWaiting();
     });
     self.addEventListener('fetch', e => {
-      e.respondWith(
-        fetch(e.request).then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-          return res;
-        }).catch(() => caches.match(e.request))
-      );
+      e.respondWith(fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.match(e.request)));
     });
   `;
-  const swBlob = new Blob([swCode], { type: 'application/javascript' });
-  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
 }
 
 let deferredPrompt;
@@ -649,54 +835,141 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 // ==========================================
-// 2. DADOS INICIAIS (ESPELHO DA PLANILHA)
+// 2. UTILITÁRIOS DE DATA E MOEDA
 // ==========================================
-const STORAGE_KEY = 'financas_365d_dados_v1';
+function parseISODate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 
-const DADOS_PADRAO = {
-  parametros: {
-    dataInicio: '2026-11-26',
-    dataPrimeiroSalario: '2026-11-26',
-    salarioQuinzenal: 2000.00,
-    saldoInicialConta: 0.00,
-    saldoInicialPoupanca: 0.00
-  },
-  contasFixas: [
-    { id: 1, descricao: 'Aluguel / Prestação Moradia', categoria: 'Moradia', dia: 28, valor: 1100.00, ativo: true },
-    { id: 2, descricao: 'Taxa de Condomínio', categoria: 'Moradia', dia: 0, valor: 0.00, ativo: true },
-    { id: 3, descricao: 'Energia Elétrica (Luz)', categoria: 'Utilidades', dia: 20, valor: 200.00, ativo: true },
-    { id: 4, descricao: 'Água e Esgoto', categoria: 'Utilidades', dia: 0, valor: 0.00, ativo: true },
-    { id: 5, descricao: 'Internet Fibra & Telefonia', categoria: 'Comunicação', dia: 20, valor: 0.00, ativo: true },
-    { id: 6, descricao: 'Financiamento de Veículo (1)', categoria: 'Transporte', dia: 1, valor: 435.00, ativo: true },
-    { id: 7, descricao: 'Financiamento de Veículo (2)', categoria: 'Transporte', dia: 15, valor: 435.00, ativo: true },
-    { id: 8, descricao: 'Seguros em Geral', categoria: 'Saúde', dia: 30, valor: 300.00, ativo: true },
-    { id: 9, descricao: 'Assinaturas de Streaming', categoria: 'Lazer', dia: 8, valor: 0.00, ativo: true },
-    { id: 10, descricao: 'Academia & Atividades', categoria: 'Saúde & Fitness', dia: 14, valor: 0.00, ativo: true },
-    { id: 11, descricao: 'Meta Cartão', categoria: 'Despesas Variáveis', dia: 9, valor: 1000.00, ativo: true },
-    { id: 12, descricao: 'Pret', categoria: 'Moradia', dia: 25, valor: 322.00, ativo: true }
-  ],
-  lancamentosVariaveis: [
-    { id: 1, data: '2026-12-09', descricao: 'Ajustement Fatura Cartão - Dez', tipo: 'DESPESA_VARIAVEL', valor: -1000.00 },
-    { id: 2, data: '2026-12-10', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
-    { id: 3, data: '2027-01-07', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
-    { id: 4, data: '2027-01-07', descricao: 'Ajustement Payé noel', tipo: 'DESPESA_VARIAVEL', valor: 455.00 },
-    { id: 5, data: '2027-01-09', descricao: 'Ajustement Fatura Cartão - Jan', tipo: 'DESPESA_VARIAVEL', valor: 524.00 },
-    { id: 6, data: '2027-02-04', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
-    { id: 7, data: '2027-02-09', descricao: 'Ajustement Fatura Cartão - Fev', tipo: 'DESPESA_VARIAVEL', valor: 200.00 },
-    { id: 8, data: '2027-03-04', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
-    { id: 9, data: '2027-03-15', descricao: "Retour d'impots", tipo: 'RECEITA_EXTRA', valor: 3000.00 }
-  ]
-};
+function toISODate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function addDays(date, days) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function addMonthsClamp(baseDate, monthsToAdd) {
+  const targetYear = baseDate.getFullYear() + Math.floor((baseDate.getMonth() + monthsToAdd) / 12);
+  const targetMonth = (baseDate.getMonth() + monthsToAdd) % 12;
+  const lastDayOfTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const day = Math.min(baseDate.getDate(), lastDayOfTargetMonth);
+  return new Date(targetYear, targetMonth, day);
+}
+
+function formatarMoeda(v) {
+  return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarDataBR(isoStr) {
+  const d = parseISODate(isoStr);
+  const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} (${diasSem[d.getDay()]})`;
+}
+
+// ==========================================
+// 3. GERADOR DE DADOS INICIAIS (PLANILHA)
+// ==========================================
+const STORAGE_KEY = 'financas_365d_v2_data';
+
+function criarEstadoPadraoPlanilha() {
+  let nextId = 1;
+  const movs = [];
+
+  // 1) Salário Quinzenal (26 ciclos a partir de 2026-11-26)
+  const inicioSal = parseISODate('2026-11-26');
+  for (let i = 0; i < 26; i++) {
+    movs.push({
+      id: nextId++,
+      tipo: 'ENTRADA_FIXA',
+      grupo: 'Salário Quinzenal',
+      descricao: `Salário Quinzenal #${i + 1}`,
+      data: toISODate(addDays(inicioSal, i * 14)),
+      valor: 2000.00
+    });
+  }
+
+  // 2) Saídas Fixas Mensais (12 meses a partir de Nov/2026)
+  const fixasBase = [
+    { grupo: 'Aluguel / Moradia', dia: 28, valor: 1100.00 },
+    { grupo: 'Energia Elétrica (Luz)', dia: 20, valor: 200.00 },
+    { grupo: 'Financiamento Veículo (1)', dia: 1, valor: 435.00 },
+    { grupo: 'Financiamento Veículo (2)', dia: 15, valor: 435.00 },
+    { grupo: 'Seguros em Geral', dia: 30, valor: 300.00 },
+    { grupo: 'Meta Cartão', dia: 9, valor: 1000.00 },
+    { grupo: 'Pret', dia: 25, valor: 322.00 }
+  ];
+
+  const dataInicioCiclo = parseISODate('2026-11-26');
+  const dataFimCiclo = addDays(dataInicioCiclo, 364);
+
+  fixasBase.forEach(f => {
+    for (let m = 0; m <= 12; m++) {
+      const ref = new Date(2026, 10 + m, 1); // Nov 2026 + m
+      const maxDia = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
+      const dt = new Date(ref.getFullYear(), ref.getMonth(), Math.min(f.dia, maxDia));
+      if (dt >= dataInicioCiclo && dt <= dataFimCiclo) {
+        movs.push({
+          id: nextId++,
+          tipo: 'SAIDA_FIXA',
+          grupo: f.grupo,
+          descricao: f.grupo,
+          data: toISODate(dt),
+          valor: f.valor
+        });
+      }
+    }
+  });
+
+  // 3) Entradas e Saídas Variáveis da Planilha
+  const variaveis = [
+    { tipo: 'SAIDA_VARIAVEL', data: '2026-12-09', descricao: 'Ajustement Fatura Cartão - Dez', valor: -1000.00 },
+    { tipo: 'SAIDA_VARIAVEL', data: '2027-01-07', descricao: 'Ajustement Payé noel', valor: 455.00 },
+    { tipo: 'SAIDA_VARIAVEL', data: '2027-01-09', descricao: 'Ajustement Fatura Cartão - Jan', valor: 524.00 },
+    { tipo: 'SAIDA_VARIAVEL', data: '2027-02-09', descricao: 'Ajustement Fatura Cartão - Fev', valor: 200.00 },
+    { tipo: 'ENTRADA_VARIAVEL', data: '2027-03-15', descricao: "Retour d'impots", valor: 3000.00 }
+  ];
+  variaveis.forEach(v => {
+    movs.push({
+      id: nextId++,
+      tipo: v.tipo,
+      grupo: '',
+      descricao: v.descricao,
+      data: v.data,
+      valor: v.valor
+    });
+  });
+
+  // 4) Poupança / Economia da Planilha
+  const poupanca = [
+    { id: 1, tipo: 'DEPOSITO', data: '2026-12-10', descricao: 'Aporte Programado na Poupança', valor: 300.00 },
+    { id: 2, tipo: 'DEPOSITO', data: '2027-01-07', descricao: 'Aporte Programado na Poupança', valor: 300.00 },
+    { id: 3, tipo: 'DEPOSITO', data: '2027-02-04', descricao: 'Aporte Programado na Poupança', valor: 300.00 },
+    { id: 4, tipo: 'DEPOSITO', data: '2027-03-04', descricao: 'Aporte Programado na Poupança', valor: 300.00 }
+  ];
+
+  return {
+    parametros: {
+      dataInicio: '2026-11-26',
+      saldoInicialConta: 0.00,
+      saldoInicialPoupanca: 0.00
+    },
+    movimentos: movs,
+    poupanca: poupanca
+  };
+}
 
 let estado = carregarEstado();
 let abaAtual = 'resumo';
+let filtroMovAtual = 'TODOS';
 
 function carregarEstado() {
   try {
     const salvo = localStorage.getItem(STORAGE_KEY);
     if (salvo) return JSON.parse(salvo);
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DADOS_PADRAO));
+  return criarEstadoPadraoPlanilha();
 }
 
 function salvarEstado() {
@@ -711,55 +984,11 @@ function mostrarToast(msg) {
 }
 
 // ==========================================
-// 3. UTILITÁRIOS DE DATA E MOEDA
-// ==========================================
-function parseISODate(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function toISODate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function addDays(date, days) {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-  return d;
-}
-
-function formatarMoeda(v) {
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-}
-
-function formatarDataBR(isoStr) {
-  const d = parseISODate(isoStr);
-  const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} (${diasSem[d.getDay()]})`;
-}
-
-// ==========================================
 // 4. MOTOR DE PROJEÇÃO (365 DIAS)
 // ==========================================
 function calcularProjecao() {
   const p = estado.parametros;
   const inicio = parseISODate(p.dataInicio);
-  const primeiroSal = parseISODate(p.dataPrimeiroSalario);
-  const fim = addDays(inicio, 365);
-
-  // Datas de salário a cada 14 dias
-  const mapaSalarios = new Set();
-  const listaSalarios = [];
-  let curSal = new Date(primeiroSal);
-  let ciclo = 1;
-  while (curSal <= fim) {
-    const iso = toISODate(curSal);
-    mapaSalarios.add(iso);
-    listaSalarios.push({ ciclo: ciclo++, data: iso, valor: Number(p.salarioQuinzenal) });
-    curSal = addDays(curSal, 14);
-  }
 
   let saldoConta = Number(p.saldoInicialConta);
   let saldoPoupanca = Number(p.saldoInicialPoupanca);
@@ -768,40 +997,41 @@ function calcularProjecao() {
   for (let i = 0; i < 365; i++) {
     const dataObj = addDays(inicio, i);
     const iso = toISODate(dataObj);
-    const diaMes = dataObj.getDate();
 
-    const salarioDia = mapaSalarios.has(iso) ? Number(p.salarioQuinzenal) : 0;
+    const movsDia = estado.movimentos.filter(m => m.data === iso);
+    let entFixa = 0, entVar = 0, saiFixa = 0, saiVar = 0;
 
-    // Contas fixas ativas do dia
-    const fixasDia = estado.contasFixas
-      .filter(c => c.ativo && Number(c.dia) === diaMes)
-      .reduce((acc, c) => acc + Number(c.valor), 0);
-
-    // Movimentações variáveis do dia
-    const movsDia = estado.lancamentosVariaveis.filter(m => m.data === iso);
-    let receitasExtras = 0, despesasVar = 0, depPoup = 0, resgPoup = 0;
     movsDia.forEach(m => {
       const val = Number(m.valor);
-      if (m.tipo === 'RECEITA_EXTRA') receitasExtras += val;
-      else if (m.tipo === 'DESPESA_VARIAVEL') despesasVar += val;
-      else if (m.tipo === 'DEPOSITO_POUPANCA') depPoup += val;
-      else if (m.tipo === 'RESGATE_POUPANCA') resgPoup += val;
+      if (m.tipo === 'ENTRADA_FIXA') entFixa += val;
+      else if (m.tipo === 'ENTRADA_VARIAVEL') entVar += val;
+      else if (m.tipo === 'SAIDA_FIXA') saiFixa += val;
+      else if (m.tipo === 'SAIDA_VARIAVEL') saiVar += val;
     });
 
-    const fluxoLiquido = (salarioDia + receitasExtras + resgPoup) - (fixasDia + despesasVar + depPoup);
-    saldoConta += fluxoLiquido;
+    const poupDia = estado.poupanca.filter(x => x.data === iso);
+    let depPoup = 0, resgPoup = 0;
+    poupDia.forEach(x => {
+      const val = Number(x.valor);
+      if (x.tipo === 'DEPOSITO') depPoup += val;
+      else if (x.tipo === 'RESGATE') resgPoup += val;
+    });
+
+    // Fluxo Conta Corrente: Entradas + Resgates Poupança - Saídas - Depósitos Poupança
+    const fluxoConta = (entFixa + entVar + resgPoup) - (saiFixa + saiVar + depPoup);
+    saldoConta += fluxoConta;
     saldoPoupanca += (depPoup - resgPoup);
     const patrimonioTotal = saldoConta + saldoPoupanca;
 
     dias.push({
       iso,
-      salarioDia,
-      receitasExtras,
-      fixasDia,
-      despesasVar,
+      entFixa,
+      entVar,
+      saiFixa,
+      saiVar,
       depPoup,
       resgPoup,
-      fluxoLiquido,
+      fluxoConta,
       saldoConta,
       saldoPoupanca,
       patrimonioTotal
@@ -812,90 +1042,83 @@ function calcularProjecao() {
   const mesesMap = new Map();
   const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   dias.forEach(d => {
-    const chave = d.iso.slice(0, 7); // YYYY-MM
+    const chave = d.iso.slice(0, 7);
     if (!mesesMap.has(chave)) {
       const [ano, mes] = chave.split('-').map(Number);
       mesesMap.set(chave, {
         chave,
         label: `${nomesMeses[mes - 1]}/${ano}`,
-        salarios: 0,
-        extras: 0,
-        fixas: 0,
-        variaveis: 0,
-        aportePoup: 0,
+        entradas: 0,
+        saidasFixas: 0,
+        saidasVariaveis: 0,
         saldoConta: 0,
         saldoPoupanca: 0,
         patrimonio: 0
       });
     }
     const m = mesesMap.get(chave);
-    m.salarios += d.salarioDia;
-    m.extras += d.receitasExtras;
-    m.fixas += d.fixasDia;
-    m.variaveis += d.despesasVar;
-    m.aportePoup += (d.depPoup - d.resgPoup);
+    m.entradas += (d.entFixa + d.entVar);
+    m.saidasFixas += d.saiFixa;
+    m.saidasVariaveis += d.saiVar;
     m.saldoConta = d.saldoConta;
     m.saldoPoupanca = d.saldoPoupanca;
     m.patrimonio = d.patrimonioTotal;
   });
 
-  return { dias, meses: Array.from(mesesMap.values()), listaSalarios };
+  return { dias, meses: Array.from(mesesMap.values()) };
 }
 
 // ==========================================
 // 5. RENDERIZAÇÃO DA INTERFACE
 // ==========================================
 function renderizarTudo() {
-  const { dias, meses, listaSalarios } = calcularProjecao();
+  const { dias, meses } = calcularProjecao();
   const ultimo = dias[dias.length - 1];
   const econAnual = ultimo.saldoPoupanca - Number(estado.parametros.saldoInicialPoupanca);
 
-  // KPIs
+  // KPIs Resumo
   const kpiConta = document.getElementById('kpi-conta');
   kpiConta.textContent = formatarMoeda(ultimo.saldoConta);
   kpiConta.className = 'kpi-value ' + (ultimo.saldoConta < 0 ? 'text-red' : 'text-green');
 
   document.getElementById('kpi-poupanca').textContent = formatarMoeda(ultimo.saldoPoupanca);
   document.getElementById('kpi-patrimonio').textContent = formatarMoeda(ultimo.patrimonioTotal);
-  document.getElementById('kpi-economia').textContent = `Variação da poupança no período: ${formatarMoeda(econAnual)}`;
+  document.getElementById('kpi-economia').textContent = `Variação da poupança no ciclo: ${formatarMoeda(econAnual)}`;
 
-  // Gráfico Canvas
   desenharGrafico(meses);
 
-  // Resumo Mensal
-  const elMeses = document.getElementById('lista-resumo-mensal');
-  elMeses.innerHTML = meses.map(m => `
+  // Lista Resumo Mensal
+  document.getElementById('lista-resumo-mensal').innerHTML = meses.map(m => `
     <div class="item-card ${m.saldoConta < 0 ? 'negative' : ''}">
       <div class="row-between">
         <span class="item-title">${m.label.toUpperCase()}</span>
         <span class="item-title" style="color:var(--primary)">Patrimônio: ${formatarMoeda(m.patrimonio)}</span>
       </div>
       <div class="row-between item-sub" style="margin-top:6px;">
-        <span>Entradas: <strong class="text-green">${formatarMoeda(m.salarios + m.extras)}</strong></span>
-        <span>Fixas: <strong class="text-red">-${formatarMoeda(m.fixas)}</strong></span>
+        <span>Entradas: <strong class="text-green">${formatarMoeda(m.entradas)}</strong></span>
+        <span>Fixas: <strong class="text-red">-${formatarMoeda(m.saidasFixas)}</strong></span>
       </div>
       <div class="row-between item-sub">
-        <span>Variáveis: <strong>${formatarMoeda(m.variaveis)}</strong></span>
+        <span>Variáveis: <strong>${formatarMoeda(m.saidasVariaveis)}</strong></span>
         <span>Saldo Conta: <strong class="${m.saldoConta < 0 ? 'text-red' : ''}">${formatarMoeda(m.saldoConta)}</strong></span>
       </div>
     </div>
   `).join('');
 
-  // Projeção Diária
+  // Lista Projeção Diária
   const apenasMov = document.getElementById('chk-apenas-mov').checked;
   const diasFiltrados = apenasMov
-    ? dias.filter(d => d.fluxoLiquido !== 0 || d.depPoup !== 0 || d.resgPoup !== 0)
+    ? dias.filter(d => d.fluxoConta !== 0 || d.depPoup !== 0 || d.resgPoup !== 0)
     : dias;
 
-  const elDiario = document.getElementById('lista-projecao-diaria');
-  elDiario.innerHTML = diasFiltrados.map(d => {
-    const detalhes = [];
-    if (d.salarioDia > 0) detalhes.push(`<span class="badge badge-green">+Salário ${formatarMoeda(d.salarioDia)}</span>`);
-    if (d.receitasExtras > 0) detalhes.push(`<span class="badge badge-green">+Extra ${formatarMoeda(d.receitasExtras)}</span>`);
-    if (d.fixasDia > 0) detalhes.push(`<span class="badge badge-red">-Fixas ${formatarMoeda(d.fixasDia)}</span>`);
-    if (d.despesasVar !== 0) detalhes.push(`<span class="badge badge-red">-Var ${formatarMoeda(d.despesasVar)}</span>`);
-    if (d.depPoup > 0) detalhes.push(`<span class="badge badge-blue">→Poupança ${formatarMoeda(d.depPoup)}</span>`);
-    if (d.resgPoup > 0) detalhes.push(`<span class="badge badge-blue">←Resgate ${formatarMoeda(d.resgPoup)}</span>`);
+  document.getElementById('lista-projecao-diaria').innerHTML = diasFiltrados.map(d => {
+    const badges = [];
+    if (d.entFixa > 0) badges.push(`<span class="badge badge-green">+Ent.Fixa ${formatarMoeda(d.entFixa)}</span>`);
+    if (d.entVar > 0) badges.push(`<span class="badge badge-green">+Ent.Var ${formatarMoeda(d.entVar)}</span>`);
+    if (d.saiFixa > 0) badges.push(`<span class="badge badge-red">-Saí.Fixa ${formatarMoeda(d.saiFixa)}</span>`);
+    if (d.saiVar !== 0) badges.push(`<span class="badge badge-red">-Saí.Var ${formatarMoeda(d.saiVar)}</span>`);
+    if (d.depPoup > 0) badges.push(`<span class="badge badge-blue">→Poupança ${formatarMoeda(d.depPoup)}</span>`);
+    if (d.resgPoup > 0) badges.push(`<span class="badge badge-amber">←Resgate ${formatarMoeda(d.resgPoup)}</span>`);
 
     return `
       <div class="item-card ${d.saldoConta < 0 ? 'negative' : ''}">
@@ -903,7 +1126,7 @@ function renderizarTudo() {
           <span class="item-title">${formatarDataBR(d.iso)}</span>
           <span class="item-title ${d.saldoConta < 0 ? 'text-red' : 'text-green'}">Conta: ${formatarMoeda(d.saldoConta)}</span>
         </div>
-        ${detalhes.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">${detalhes.join('')}</div>` : ''}
+        ${badges.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">${badges.join('')}</div>` : ''}
         <div class="item-sub" style="margin-top:6px;">
           Poupança: ${formatarMoeda(d.saldoPoupanca)} • Patrimônio: <strong>${formatarMoeda(d.patrimonioTotal)}</strong>
         </div>
@@ -911,73 +1134,117 @@ function renderizarTudo() {
     `;
   }).join('');
 
-  // Contas Fixas
-  const totalFixas = estado.contasFixas.filter(c => c.ativo).reduce((s, c) => s + Number(c.valor), 0);
-  document.getElementById('total-fixas-ativas').textContent = formatarMoeda(totalFixas);
+  // Grupos Recorrentes (Labels)
+  const gruposMap = new Map();
+  estado.movimentos.forEach(m => {
+    if (m.grupo && m.grupo.trim() !== '') {
+      if (!gruposMap.has(m.grupo)) {
+        gruposMap.set(m.grupo, { nome: m.grupo, tipo: m.tipo, qtd: 0, total: 0 });
+      }
+      const g = gruposMap.get(m.grupo);
+      g.qtd += 1;
+      g.total += Number(m.valor);
+    }
+  });
 
-  document.getElementById('lista-contas-fixas').innerHTML = estado.contasFixas.map(c => `
-    <div class="item-card" style="opacity:${c.ativo ? '1' : '0.55'}">
-      <div class="row-between">
-        <div>
-          <div class="item-title">${c.descricao}</div>
-          <div class="item-sub">${c.dia > 0 ? 'Dia ' + c.dia : 'Sem dia definido'} • ${c.categoria}</div>
-          <div style="font-weight:700; color:var(--primary); margin-top:3px;">${formatarMoeda(Number(c.valor))}</div>
+  const elGrupos = document.getElementById('lista-grupos-recorrentes');
+  if (gruposMap.size === 0) {
+    elGrupos.innerHTML = `<div class="item-sub">Nenhum grupo recorrente cadastrado.</div>`;
+  } else {
+    elGrupos.innerHTML = Array.from(gruposMap.values()).map(g => {
+      const isEntrada = g.tipo.startsWith('ENTRADA');
+      return `
+        <div class="row-between" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:700; font-size:0.86rem;">
+              ${g.nome} <span class="badge ${isEntrada ? 'badge-green' : 'badge-red'}">${g.qtd}x</span>
+            </div>
+            <div class="item-sub">Soma no ciclo: ${formatarMoeda(g.total)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-icon-sm" onclick="abrirModalEditarGrupo('${g.nome.replace(/'/g, "\'")}')">Editar Grupo</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label class="switch">
-            <input type="checkbox" ${c.ativo ? 'checked' : ''} onchange="toggleContaFixa(${c.id})">
-            <span class="slider"></span>
-          </label>
-          <button class="btn-danger-sm" onclick="excluirContaFixa(${c.id})">✕</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
+      `;
+    }).join('');
+  }
 
-  // Contas Variáveis
-  const totVarDesp = estado.lancamentosVariaveis.filter(v => v.tipo === 'DESPESA_VARIAVEL').reduce((s, v) => s + Number(v.valor), 0);
-  const totVarRec = estado.lancamentosVariaveis.filter(v => v.tipo === 'RECEITA_EXTRA').reduce((s, v) => s + Number(v.valor), 0);
-  document.getElementById('tot-var-desp').textContent = formatarMoeda(totVarDesp);
-  document.getElementById('tot-var-rec').textContent = formatarMoeda(totVarRec);
-
-  const labelsTipo = {
-    DESPESA_VARIAVEL: 'Despesa Variável',
-    RECEITA_EXTRA: 'Receita Extra',
-    DEPOSITO_POUPANCA: 'Depósito Poupança',
-    RESGATE_POUPANCA: 'Resgate Poupança'
+  // Lista de Ocorrências Individuais
+  const metaTipos = {
+    ENTRADA_FIXA: { label: 'Entrada Fixa', badge: 'badge-green', sinal: '+' },
+    SAIDA_FIXA: { label: 'Saída Fixa', badge: 'badge-red', sinal: '-' },
+    ENTRADA_VARIAVEL: { label: 'Entrada Variável', badge: 'badge-blue', sinal: '+' },
+    SAIDA_VARIAVEL: { label: 'Saída Variável', badge: 'badge-amber', sinal: '-' }
   };
 
-  const varsOrdenadas = [...estado.lancamentosVariaveis].sort((a, b) => a.data.localeCompare(b.data));
-  document.getElementById('lista-lancamentos-variaveis').innerHTML = varsOrdenadas.map(v => `
-    <div class="item-card">
-      <div class="row-between">
-        <div>
-          <div class="item-title">${v.descricao}</div>
-          <div class="item-sub">${formatarDataBR(v.data)} • ${labelsTipo[v.tipo]}</div>
-          <div style="font-weight:700; color:var(--primary); margin-top:3px;">${formatarMoeda(Number(v.valor))}</div>
-        </div>
-        <button class="btn-danger-sm" onclick="excluirVariavel(${v.id})">Excluir</button>
-      </div>
-    </div>
-  `).join('');
+  const movsFiltrados = estado.movimentos
+    .filter(m => filtroMovAtual === 'TODOS' || m.tipo === filtroMovAtual)
+    .sort((a, b) => a.data.localeCompare(b.data));
 
-  // Config & Salários Quinzenais
+  document.getElementById('contador-ocorrencias').textContent = `${movsFiltrados.length} registros`;
+
+  document.getElementById('lista-ocorrencias').innerHTML = movsFiltrados.map(m => {
+    const meta = metaTipos[m.tipo];
+    return `
+      <div class="item-card">
+        <div class="row-between">
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge ${meta.badge}">${meta.label}</span>
+              ${m.grupo ? `<span class="badge" style="background:#f1f5f9; color:#334155;">🏷️ ${m.grupo}</span>` : ''}
+            </div>
+            <div class="item-title" style="margin-top:4px;">${m.descricao}</div>
+            <div class="item-sub">${formatarDataBR(m.data)}</div>
+            <div style="font-weight:800; margin-top:4px; color:var(--primary);">${meta.sinal} ${formatarMoeda(Number(m.valor))}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn-icon-sm" onclick="abrirModalEditarItem(${m.id})">Editar</button>
+            <button class="btn-danger-sm" onclick="excluirItem(${m.id})">Excluir</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Aba Poupança / Economia
+  const totDep = estado.poupanca.filter(x => x.tipo === 'DEPOSITO').reduce((s, x) => s + Number(x.valor), 0);
+  const totResg = estado.poupanca.filter(x => x.tipo === 'RESGATE').reduce((s, x) => s + Number(x.valor), 0);
+  document.getElementById('poup-total-depositos').textContent = formatarMoeda(totDep);
+  document.getElementById('poup-total-resgates').textContent = formatarMoeda(totResg);
+  document.getElementById('poup-saldo-final').textContent = formatarMoeda(ultimo.saldoPoupanca);
+  document.getElementById('poup-saldo-inicial-sub').textContent = `Saldo inicial na poupança: ${formatarMoeda(Number(estado.parametros.saldoInicialPoupanca))}`;
+
+  const poupOrdenada = [...estado.poupanca].sort((a, b) => a.data.localeCompare(b.data));
+  document.getElementById('lista-poupanca').innerHTML = poupOrdenada.map(x => {
+    const isDep = x.tipo === 'DEPOSITO';
+    return `
+      <div class="item-card">
+        <div class="row-between">
+          <div>
+            <span class="badge ${isDep ? 'badge-green' : 'badge-amber'}">${isDep ? 'Depósito (+)' : 'Resgate (-)'}</span>
+            <div class="item-title" style="margin-top:4px;">${x.descricao}</div>
+            <div class="item-sub">${formatarDataBR(x.data)}</div>
+            <div style="font-weight:800; margin-top:4px;" class="${isDep ? 'text-green' : 'text-red'}">
+              ${isDep ? '+' : '-'} ${formatarMoeda(Number(x.valor))}
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn-icon-sm" onclick="abrirModalPoupanca(${x.id})">Editar</button>
+            <button class="btn-danger-sm" onclick="excluirMovPoupanca(${x.id})">Excluir</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Config Base
   document.getElementById('cfg-inicio').value = estado.parametros.dataInicio;
-  document.getElementById('cfg-primeiro-salario').value = estado.parametros.dataPrimeiroSalario;
-  document.getElementById('cfg-salario').value = estado.parametros.salarioQuinzenal;
   document.getElementById('cfg-saldo-conta').value = estado.parametros.saldoInicialConta;
   document.getElementById('cfg-saldo-poupanca').value = estado.parametros.saldoInicialPoupanca;
-
-  document.getElementById('lista-salarios-quinzenais').innerHTML = listaSalarios.map(s => `
-    <div class="row-between" style="padding:7px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
-      <span><strong>#${s.ciclo}</strong> • ${formatarDataBR(s.data)}</span>
-      <span class="text-green" style="font-weight:700;">${formatarMoeda(s.valor)}</span>
-    </div>
-  `).join('');
 }
 
 // ==========================================
-// 6. GRÁFICO NATIVO EM CANVAS
+// 6. GRÁFICO CANVAS
 // ==========================================
 function desenharGrafico(meses) {
   const canvas = document.getElementById('chartPatrimonio');
@@ -990,11 +1257,9 @@ function desenharGrafico(meses) {
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  const w = rect.width;
-  const h = 180;
+  const w = rect.width, h = 180;
   const padL = 12, padR = 12, padT = 18, padB = 24;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
 
   ctx.clearRect(0, 0, w, h);
 
@@ -1006,7 +1271,6 @@ function desenharGrafico(meses) {
   const getX = (idx) => padL + (idx / Math.max(meses.length - 1, 1)) * plotW;
   const getY = (val) => padT + plotH - ((val - minV) / range) * plotH;
 
-  // Linha Zero
   const yZero = getY(0);
   ctx.strokeStyle = '#cbd5e1';
   ctx.setLineDash([4, 4]);
@@ -1021,8 +1285,7 @@ function desenharGrafico(meses) {
     ctx.lineWidth = width;
     ctx.beginPath();
     meses.forEach((m, i) => {
-      const x = getX(i);
-      const y = getY(m[key]);
+      const x = getX(i), y = getY(m[key]);
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     });
@@ -1033,7 +1296,6 @@ function desenharGrafico(meses) {
   drawLine('saldoConta', '#3b82f6', 2);
   drawLine('patrimonio', '#0f766e', 3);
 
-  // Rótulos X
   ctx.fillStyle = '#64748b';
   ctx.font = '10px sans-serif';
   ctx.textAlign = 'center';
@@ -1045,7 +1307,7 @@ function desenharGrafico(meses) {
 }
 
 // ==========================================
-// 7. AÇÕES DO USUÁRIO
+// 7. AÇÕES E MODAIS
 // ==========================================
 function mudarAba(nome, btn) {
   abaAtual = nome;
@@ -1056,7 +1318,7 @@ function mudarAba(nome, btn) {
   btn.classList.add('active');
 
   const fab = document.getElementById('fab-add');
-  if (nome === 'fixas' || nome === 'variaveis') fab.classList.add('visible');
+  if (nome === 'movimentos') fab.classList.add('visible');
   else fab.classList.remove('visible');
 
   if (nome === 'resumo') {
@@ -1065,92 +1327,280 @@ function mudarAba(nome, btn) {
   }
 }
 
-function abrirModalAtual() {
-  if (abaAtual === 'fixas') {
-    document.getElementById('modal-fixa').classList.add('open');
-  } else if (abaAtual === 'variaveis') {
-    document.getElementById('var-data').value = estado.parametros.dataInicio;
-    document.getElementById('modal-variavel').classList.add('open');
-  }
+function setFiltroMov(tipo, btn) {
+  filtroMovAtual = tipo;
+  document.querySelectorAll('#filtro-movimentos .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderizarTudo();
 }
 
 function fecharModais() {
   document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
 }
 
-function adicionarContaFixa() {
-  const desc = document.getElementById('fixa-desc').value.trim();
-  const cat = document.getElementById('fixa-cat').value.trim() || 'Geral';
-  const dia = parseInt(document.getElementById('fixa-dia').value, 10) || 1;
-  const valor = parseFloat(document.getElementById('fixa-valor').value);
-  if (!desc || isNaN(valor)) return alert('Preencha descrição e valor.');
-
-  const nextId = Math.max(0, ...estado.contasFixas.map(c => c.id)) + 1;
-  estado.contasFixas.push({ id: nextId, descricao: desc, categoria: cat, dia: Math.min(31, Math.max(1, dia)), valor, ativo: true });
-  salvarEstado();
-  renderizarTudo();
-  fecharModais();
-  document.getElementById('fixa-desc').value = '';
-  document.getElementById('fixa-valor').value = '';
-  mostrarToast('Conta fixa adicionada!');
+// --- NOVO LANÇAMENTO ---
+function abrirModalNovoLancamento() {
+  document.getElementById('novo-data').value = estado.parametros.dataInicio;
+  document.getElementById('novo-data-fim').value = toISODate(addDays(parseISODate(estado.parametros.dataInicio), 364));
+  document.getElementById('novo-grupo').value = '';
+  document.getElementById('novo-desc').value = '';
+  document.getElementById('novo-valor').value = '';
+  atualizarCamposModalNovo();
+  document.getElementById('modal-novo').classList.add('open');
 }
 
-function toggleContaFixa(id) {
-  const c = estado.contasFixas.find(x => x.id === id);
-  if (c) {
-    c.ativo = !c.ativo;
-    salvarEstado();
-    renderizarTudo();
+function atualizarCamposModalNovo() {
+  const tipo = document.getElementById('novo-tipo').value;
+  const isFixo = tipo === 'ENTRADA_FIXA' || tipo === 'SAIDA_FIXA';
+  document.getElementById('box-recorrencia').style.display = isFixo ? 'block' : 'none';
+  document.getElementById('grp-label-grupo').style.display = isFixo ? 'block' : 'none';
+  document.getElementById('lbl-novo-data').textContent = isFixo ? 'Data de Início' : 'Data do Lançamento';
+}
+
+function toggleModoFim(prefixo) {
+  const modo = document.getElementById(prefixo + '-modo-fim').value;
+  document.getElementById(prefixo + '-box-vezes').style.display = modo === 'VEZES' ? 'block' : 'none';
+  document.getElementById(prefixo + '-box-ate-data').style.display = modo === 'ATE_DATA' ? 'block' : 'none';
+}
+
+function salvarNovoLancamento() {
+  const tipo = document.getElementById('novo-tipo').value;
+  const isFixo = tipo === 'ENTRADA_FIXA' || tipo === 'SAIDA_FIXA';
+  const grupo = isFixo ? document.getElementById('novo-grupo').value.trim() : '';
+  const desc = document.getElementById('novo-desc').value.trim();
+  const valor = parseFloat(document.getElementById('novo-valor').value);
+  const dataIniStr = document.getElementById('novo-data').value;
+
+  if (!desc || isNaN(valor) || !dataIniStr) {
+    return alert('Preencha descrição, valor e data.');
   }
-}
+  if (isFixo && !grupo) {
+    return alert('Informe um Grupo / Label para identificar esta série fixa.');
+  }
 
-function excluirContaFixa(id) {
-  estado.contasFixas = estado.contasFixas.filter(c => c.id !== id);
-  salvarEstado();
-  renderizarTudo();
-  mostrarToast('Conta removida');
-}
+  let nextId = Math.max(0, ...estado.movimentos.map(m => m.id)) + 1;
 
-function adicionarLancamentoVariavel() {
-  const data = document.getElementById('var-data').value;
-  const desc = document.getElementById('var-desc').value.trim();
-  const tipo = document.getElementById('var-tipo').value;
-  const valor = parseFloat(document.getElementById('var-valor').value);
-  if (!data || !desc || isNaN(valor)) return alert('Preencha data, descrição e valor.');
+  if (!isFixo) {
+    estado.movimentos.push({
+      id: nextId,
+      tipo,
+      grupo: '',
+      descricao: desc,
+      data: dataIniStr,
+      valor
+    });
+    mostrarToast('Lançamento variável adicionado!');
+  } else {
+    const freq = document.getElementById('novo-freq').value;
+    const modoFim = document.getElementById('novo-modo-fim').value;
+    const dataIni = parseISODate(dataIniStr);
 
-  const nextId = Math.max(0, ...estado.lancamentosVariaveis.map(v => v.id)) + 1;
-  estado.lancamentosVariaveis.push({ id: nextId, data, descricao: desc, tipo, valor });
+    const datasGeradas = [];
+    if (modoFim === 'VEZES') {
+      const qtd = Math.max(1, Math.min(365, parseInt(document.getElementById('novo-vezes').value, 10) || 1));
+      for (let i = 0; i < qtd; i++) {
+        if (freq === 'QUINZENAL') datasGeradas.push(addDays(dataIni, i * 14));
+        else if (freq === 'SEMANAL') datasGeradas.push(addDays(dataIni, i * 7));
+        else datasGeradas.push(addMonthsClamp(dataIni, i));
+      }
+    } else {
+      const dataFimStr = document.getElementById('novo-data-fim').value;
+      if (!dataFimStr) return alert('Informe a data final.');
+      const dataFim = parseISODate(dataFimStr);
+      let idx = 0;
+      while (idx < 365) {
+        let dt;
+        if (freq === 'QUINZENAL') dt = addDays(dataIni, idx * 14);
+        else if (freq === 'SEMANAL') dt = addDays(dataIni, idx * 7);
+        else dt = addMonthsClamp(dataIni, idx);
+        if (dt > dataFim) break;
+        datasGeradas.push(dt);
+        idx++;
+      }
+    }
+
+    datasGeradas.forEach((dt, idx) => {
+      estado.movimentos.push({
+        id: nextId++,
+        tipo,
+        grupo,
+        descricao: datasGeradas.length > 1 ? `${desc} (${idx + 1}/${datasGeradas.length})` : desc,
+        data: toISODate(dt),
+        valor
+      });
+    });
+    mostrarToast(`${datasGeradas.length} ocorrências geradas no grupo "${grupo}"!`);
+  }
+
   salvarEstado();
   renderizarTudo();
   fecharModais();
-  document.getElementById('var-desc').value = '';
-  document.getElementById('var-valor').value = '';
-  mostrarToast('Lançamento adicionado!');
 }
 
-function excluirVariavel(id) {
-  estado.lancamentosVariaveis = estado.lancamentosVariaveis.filter(v => v.id !== id);
+// --- EDITAR / EXCLUIR OCORRÊNCIA INDIVIDUAL ---
+function abrirModalEditarItem(id) {
+  const item = estado.movimentos.find(m => m.id === id);
+  if (!item) return;
+  document.getElementById('edit-item-id').value = item.id;
+  document.getElementById('edit-item-grupo').value = item.grupo || '';
+  document.getElementById('edit-item-desc').value = item.descricao;
+  document.getElementById('edit-item-data').value = item.data;
+  document.getElementById('edit-item-valor').value = item.valor;
+  document.getElementById('modal-editar-item').classList.add('open');
+}
+
+function salvarEdicaoItem() {
+  const id = parseInt(document.getElementById('edit-item-id').value, 10);
+  const item = estado.movimentos.find(m => m.id === id);
+  if (!item) return;
+
+  const desc = document.getElementById('edit-item-desc').value.trim();
+  const data = document.getElementById('edit-item-data').value;
+  const valor = parseFloat(document.getElementById('edit-item-valor').value);
+  if (!desc || !data || isNaN(valor)) return alert('Preencha todos os campos corretamente.');
+
+  item.grupo = document.getElementById('edit-item-grupo').value.trim();
+  item.descricao = desc;
+  item.data = data;
+  item.valor = valor;
+
   salvarEstado();
   renderizarTudo();
-  mostrarToast('Lançamento removido');
+  fecharModais();
+  mostrarToast('Ocorrência atualizada!');
 }
 
-function salvarConfiguracoes() {
+function excluirItem(id) {
+  estado.movimentos = estado.movimentos.filter(m => m.id !== id);
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Ocorrência excluída');
+}
+
+// --- EDITAR / EXCLUIR GRUPO INTEIRO ---
+function abrirModalEditarGrupo(nomeGrupo) {
+  document.getElementById('edit-grupo-nome-antigo').value = nomeGrupo;
+  document.getElementById('edit-grupo-nome-novo').value = nomeGrupo;
+  document.getElementById('edit-grupo-valor').value = '';
+  document.getElementById('edit-grupo-dia').value = '';
+  document.getElementById('modal-editar-grupo').classList.add('open');
+}
+
+function salvarEdicaoGrupo() {
+  const antigo = document.getElementById('edit-grupo-nome-antigo').value;
+  const novoNome = document.getElementById('edit-grupo-nome-novo').value.trim();
+  const novoValorStr = document.getElementById('edit-grupo-valor').value;
+  const novoDiaStr = document.getElementById('edit-grupo-dia').value;
+
+  if (!novoNome) return alert('O nome do grupo não pode ficar vazio.');
+
+  const novoValor = novoValorStr !== '' ? parseFloat(novoValorStr) : null;
+  const novoDia = novoDiaStr !== '' ? Math.min(31, Math.max(1, parseInt(novoDiaStr, 10))) : null;
+
+  let count = 0;
+  estado.movimentos.forEach(m => {
+    if (m.grupo === antigo) {
+      m.grupo = novoNome;
+      if (novoValor !== null && !isNaN(novoValor)) m.valor = novoValor;
+      if (novoDia !== null && !isNaN(novoDia)) {
+        const dt = parseISODate(m.data);
+        const maxDia = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        dt.setDate(Math.min(novoDia, maxDia));
+        m.data = toISODate(dt);
+      }
+      count++;
+    }
+  });
+
+  salvarEstado();
+  renderizarTudo();
+  fecharModais();
+  mostrarToast(`${count} ocorrências do grupo atualizadas!`);
+}
+
+function excluirGrupoAtual() {
+  const grupo = document.getElementById('edit-grupo-nome-antigo').value;
+  if (!confirm(`Excluir TODAS as ocorrências do grupo "${grupo}"?`)) return;
+  estado.movimentos = estado.movimentos.filter(m => m.grupo !== grupo);
+  salvarEstado();
+  renderizarTudo();
+  fecharModais();
+  mostrarToast(`Grupo "${grupo}" excluído!`);
+}
+
+// --- POUPANÇA / ECONOMIA ---
+function abrirModalPoupanca(editId = null) {
+  document.getElementById('poup-edit-id').value = editId || '';
+  if (editId) {
+    const item = estado.poupanca.find(x => x.id === editId);
+    document.getElementById('titulo-modal-poupanca').textContent = 'Editar Movimentação da Poupança';
+    document.getElementById('poup-tipo').value = item.tipo;
+    document.getElementById('poup-desc').value = item.descricao;
+    document.getElementById('poup-data').value = item.data;
+    document.getElementById('poup-valor').value = item.valor;
+  } else {
+    document.getElementById('titulo-modal-poupanca').textContent = 'Nova Movimentação na Poupança';
+    document.getElementById('poup-tipo').value = 'DEPOSITO';
+    document.getElementById('poup-desc').value = '';
+    document.getElementById('poup-data').value = estado.parametros.dataInicio;
+    document.getElementById('poup-valor').value = '';
+  }
+  document.getElementById('modal-poupanca').classList.add('open');
+}
+
+function salvarMovimentoPoupanca() {
+  const editId = document.getElementById('poup-edit-id').value;
+  const tipo = document.getElementById('poup-tipo').value;
+  const desc = document.getElementById('poup-desc').value.trim();
+  const data = document.getElementById('poup-data').value;
+  const valor = parseFloat(document.getElementById('poup-valor').value);
+
+  if (!desc || !data || isNaN(valor) || valor <= 0) {
+    return alert('Preencha descrição, data e um valor maior que zero.');
+  }
+
+  if (editId) {
+    const item = estado.poupanca.find(x => x.id === parseInt(editId, 10));
+    if (item) {
+      item.tipo = tipo;
+      item.descricao = desc;
+      item.data = data;
+      item.valor = valor;
+    }
+    mostrarToast('Registro da poupança atualizado!');
+  } else {
+    const nextId = Math.max(0, ...estado.poupanca.map(x => x.id)) + 1;
+    estado.poupanca.push({ id: nextId, tipo, descricao: desc, data, valor });
+    mostrarToast(tipo === 'DEPOSITO' ? 'Depósito registrado na poupança!' : 'Resgate registrado da poupança!');
+  }
+
+  salvarEstado();
+  renderizarTudo();
+  fecharModais();
+}
+
+function excluirMovPoupanca(id) {
+  estado.poupanca = estado.poupanca.filter(x => x.id !== id);
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Registro removido da poupança');
+}
+
+// --- CONFIGURAÇÕES ---
+function salvarConfiguracoesBase() {
   estado.parametros = {
     dataInicio: document.getElementById('cfg-inicio').value || '2026-11-26',
-    dataPrimeiroSalario: document.getElementById('cfg-primeiro-salario').value || '2026-11-26',
-    salarioQuinzenal: parseFloat(document.getElementById('cfg-salario').value) || 0,
     saldoInicialConta: parseFloat(document.getElementById('cfg-saldo-conta').value) || 0,
     saldoInicialPoupanca: parseFloat(document.getElementById('cfg-saldo-poupanca').value) || 0
   };
   salvarEstado();
   renderizarTudo();
-  mostrarToast('Projeção recalculada!');
+  mostrarToast('Parâmetros base atualizados!');
 }
 
 function restaurarPadraoPlanilha() {
   if (!confirm('Restaurar os dados originais da planilha? Isso apagará suas alterações locais.')) return;
-  estado = JSON.parse(JSON.stringify(DADOS_PADRAO));
+  estado = criarEstadoPadraoPlanilha();
   salvarEstado();
   renderizarTudo();
   mostrarToast('Dados originais restaurados!');
@@ -1171,7 +1621,7 @@ function importarJSON(e) {
   reader.onload = (ev) => {
     try {
       const obj = JSON.parse(ev.target.result);
-      if (obj.parametros && obj.contasFixas && obj.lancamentosVariaveis) {
+      if (obj.parametros && obj.movimentos && obj.poupanca) {
         estado = obj;
         salvarEstado();
         renderizarTudo();
