@@ -1,6 +1,6 @@
 {
-  "name": "Controle Financeiro & Projeção 365d",
-  "short_name": "Finanças 365d",
+  "name": "Controle Financeiro & Projeção",
+  "short_name": "Finanças",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
