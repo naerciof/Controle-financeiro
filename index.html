@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanças 365d" />
+  <title>Projeção Financeira 365d</title>
+  <link rel="manifest" id="manifest-placeholder" />
+  <link rel="icon" id="icon-placeholder" type="image/svg+xml" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --nav-height: 68px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-height) + 16px);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-header {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-header:active { background: rgba(255,255,255,0.3); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .kpi-card.full {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      border: none;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .kpi-card.full .kpi-value { font-size: 1.55rem; }
+    .kpi-sub { font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+
+    /* Chart Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    canvas#chartPatrimonio {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      justify-content: center;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Lists */
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .item-card.negative {
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-title { font-weight: 700; font-size: 0.92rem; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-blue { color: var(--blue); }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:active { background: var(--primary-dark); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-top: 8px;
+    }
+    .btn-danger-sm {
+      background: var(--red-bg);
+      color: var(--red);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      flex: 1;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 720px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 28px 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .fab {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      right: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-size: 1.6rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.4);
+      cursor: pointer;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .fab.visible { display: flex; }
+
+    /* Install Banner */
+    #install-banner {
+      display: none;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #install-banner button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Projeção Financeira 365d</h1>
+  <div class="header-actions">
+    <button class="btn-header" onclick="exportarJSON()" title="Fazer backup dos dados">Backup</button>
+    <button class="btn-header" onclick="document.getElementById('fileImport').click()" title="Restaurar backup">Restaurar</button>
+    <input type="file" id="fileImport" accept=".json" style="display:none" onchange="importarJSON(event)" />
+  </div>
+</header>
+
+<div id="toast" class="toast">Salvo!</div>
+
+<div class="container">
+  <div id="install-banner">
+    <span><strong>Instalar App:</strong> Adicione à tela inicial do seu Pixel 10 para acesso rápido e offline.</span>
+    <button id="btn-install-pwa">Instalar</button>
+  </div>
+
+  <!-- ABA 1: RESUMO MENSAL -->
+  <section id="tab-resumo" class="tab-section active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Saldo Conta (365d)</div>
+        <div class="kpi-value" id="kpi-conta">R$ 0,00</div>
+        <div class="kpi-sub">Ao fim do ciclo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Poupança (365d)</div>
+        <div class="kpi-value text-blue" id="kpi-poupanca">R$ 0,00</div>
+        <div class="kpi-sub">Reserva acumulada</div>
+      </div>
+      <div class="kpi-card full">
+        <div class="kpi-label">Patrimônio Líquido Final</div>
+        <div class="kpi-value" id="kpi-patrimonio">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-economia">Economia líquida anual: R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Evolução Patrimonial (12 Meses)</div>
+      <canvas id="chartPatrimonio"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#0f766e"></i> Patrimônio Total</span>
+        <span><i class="dot" style="background:#3b82f6"></i> Conta Corrente</span>
+        <span><i class="dot" style="background:#f59e0b"></i> Poupança</span>
+      </div>
+    </div>
+
+    <h3 style="font-size:0.95rem; margin: 14px 0 8px 0;">Fechamento Mês a Mês</h3>
+    <div id="lista-resumo-mensal"></div>
+  </section>
+
+  <!-- ABA 2: PROJEÇÃO DIÁRIA (365 DIAS) -->
+  <section id="tab-diario" class="tab-section">
+    <div class="card row-between" style="padding: 10px 14px;">
+      <span style="font-size:0.88rem; font-weight:600;">Apenas dias com movimentação</span>
+      <label class="switch">
+        <input type="checkbox" id="chk-apenas-mov" checked onchange="renderizarTudo()">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div id="lista-projecao-diaria"></div>
+  </section>
+
+  <!-- ABA 3: CONTAS FIXAS -->
+  <section id="tab-fixas" class="tab-section">
+    <div class="card row-between" style="background: var(--primary-light); border:none;">
+      <span style="font-weight:700; color:var(--primary-dark);">Total Mensal Ativo</span>
+      <span style="font-weight:800; font-size:1.1rem; color:var(--primary-dark);" id="total-fixas-ativas">R$ 0,00</span>
+    </div>
+    <div id="lista-contas-fixas"></div>
+  </section>
+
+  <!-- ABA 4: LANÇAMENTOS VARIÁVEIS -->
+  <section id="tab-variaveis" class="tab-section">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Despesas Variáveis</div>
+        <div class="kpi-value text-red" id="tot-var-desp">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Receitas Extras</div>
+        <div class="kpi-value text-green" id="tot-var-rec">R$ 0,00</div>
+      </div>
+    </div>
+    <div id="lista-lancamentos-variaveis"></div>
+  </section>
+
+  <!-- ABA 5: CONFIGURAÇÕES & SALÁRIO -->
+  <section id="tab-config" class="tab-section">
+    <div class="card">
+      <div class="card-title">Parâmetros Financeiros</div>
+      <div class="form-group">
+        <label>Data de Início da Projeção (365 dias)</label>
+        <input type="date" id="cfg-inicio" />
+      </div>
+      <div class="form-group">
+        <label>Data do 1º Salário Quinzenal</label>
+        <input type="date" id="cfg-primeiro-salario" />
+      </div>
+      <div class="form-group">
+        <label>Salário Líquido a cada 14 dias (R$)</label>
+        <input type="number" step="0.01" id="cfg-salario" />
+      </div>
+      <div class="form-group">
+        <label>Saldo Inicial em Conta Corrente (R$)</label>
+        <input type="number" step="0.01" id="cfg-saldo-conta" />
+      </div>
+      <div class="form-group">
+        <label>Saldo Inicial na Poupança (R$)</label>
+        <input type="number" step="0.01" id="cfg-saldo-poupanca" />
+      </div>
+      <button class="btn" onclick="salvarConfiguracoes()">Salvar e Recalcular</button>
+      <button class="btn btn-outline" onclick="restaurarPadraoPlanilha()">Restaurar Dados Originais da Planilha</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cronograma de Salários Quinzenais (26 Ciclos)</div>
+      <div id="lista-salarios-quinzenais" style="max-height: 280px; overflow-y: auto;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- BOTÃO FLUTUANTE (+) -->
+<button id="fab-add" class="fab" onclick="abrirModalAtual()">+</button>
+
+<!-- MODAL NOVA CONTA FIXA -->
+<div id="modal-fixa" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:1.05rem;">Nova Conta Fixa Mensal</strong>
+      <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <input type="text" id="fixa-desc" placeholder="Ex: Aluguel, Internet, Academia" />
+    </div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <input type="text" id="fixa-cat" value="Moradia" />
+    </div>
+    <div class="form-group">
+      <label>Dia do Vencimento (1 a 31)</label>
+      <input type="number" min="1" max="31" id="fixa-dia" value="10" />
+    </div>
+    <div class="form-group">
+      <label>Valor Mensal (R$)</label>
+      <input type="number" step="0.01" id="fixa-valor" placeholder="0.00" />
+    </div>
+    <button class="btn" onclick="adicionarContaFixa()">Adicionar Conta Fixa</button>
+  </div>
+</div>
+
+<!-- MODAL NOVO LANÇAMENTO VARIÁVEL -->
+<div id="modal-variavel" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
+  <div class="modal-sheet">
+    <div class="row-between" style="margin-bottom:12px;">
+      <strong style="font-size:1.05rem;">Novo Lançamento Variável</strong>
+      <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
+    </div>
+    <div class="form-group">
+      <label>Data</label>
+      <input type="date" id="var-data" />
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <input type="text" id="var-desc" placeholder="Ex: Fatura Cartão, Aporte Poupança" />
+    </div>
+    <div class="form-group">
+      <label>Tipo de Movimentação</label>
+      <select id="var-tipo">
+        <option value="DESPESA_VARIAVEL">Despesa Variável (Reduz Conta Corrente)</option>
+        <option value="RECEITA_EXTRA">Receita Extra (Aumenta Conta Corrente)</option>
+        <option value="DEPOSITO_POUPANCA">Depósito Poupança (Transfere p/ Poupança)</option>
+        <option value="RESGATE_POUPANCA">Resgate Poupança (Transfere p/ Conta)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Valor (R$) — aceita negativo para estorno/ajuste</label>
+      <input type="number" step="0.01" id="var-valor" placeholder="0.00" />
+    </div>
+    <button class="btn" onclick="adicionarLancamentoVariavel()">Adicionar Lançamento</button>
+  </div>
+</div>
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="mudarAba('resumo', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+    <span>Resumo</span>
+  </button>
+  <button class="nav-btn" onclick="mudarAba('diario', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>365 Dias</span>
+  </button>
+  <button class="nav-btn" onclick="mudarAba('fixas', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+    <span>Fixas</span>
+  </button>
+  <button class="nav-btn" onclick="mudarAba('variaveis', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+    <span>Variáveis</span>
+  </button>
+  <button class="nav-btn" onclick="mudarAba('config', this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Config</span>
+  </button>
+</nav>
+
+<script>
+// ==========================================
+// 1. PWA MANIFEST & SERVICE WORKER DINÂMICO
+// ==========================================
+const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f766e"/><path d="M128 340l85-95 65 65 106-130" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="384" cy="180" r="24" fill="#5eead4"/></svg>`;
+const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+document.getElementById('icon-placeholder').href = iconUrl;
+
+const manifestObj = {
+  name: "Controle Financeiro & Projeção 365d",
+  short_name: "Finanças 365d",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#f8fafc",
+  theme_color: "#0f766e",
+  icons: [
+    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+  ]
+};
+const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+document.getElementById('manifest-placeholder').href = URL.createObjectURL(manifestBlob);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const swCode = `
+    const CACHE = 'financas-365d-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        fetch(e.request).then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+          return res;
+        }).catch(() => caches.match(e.request))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  banner.style.display = 'flex';
+  document.getElementById('btn-install-pwa').onclick = async () => {
+    banner.style.display = 'none';
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  };
+});
+
+// ==========================================
+// 2. DADOS INICIAIS (ESPELHO DA PLANILHA)
+// ==========================================
+const STORAGE_KEY = 'financas_365d_dados_v1';
+
+const DADOS_PADRAO = {
+  parametros: {
+    dataInicio: '2026-11-26',
+    dataPrimeiroSalario: '2026-11-26',
+    salarioQuinzenal: 2000.00,
+    saldoInicialConta: 0.00,
+    saldoInicialPoupanca: 0.00
+  },
+  contasFixas: [
+    { id: 1, descricao: 'Aluguel / Prestação Moradia', categoria: 'Moradia', dia: 28, valor: 1100.00, ativo: true },
+    { id: 2, descricao: 'Taxa de Condomínio', categoria: 'Moradia', dia: 0, valor: 0.00, ativo: true },
+    { id: 3, descricao: 'Energia Elétrica (Luz)', categoria: 'Utilidades', dia: 20, valor: 200.00, ativo: true },
+    { id: 4, descricao: 'Água e Esgoto', categoria: 'Utilidades', dia: 0, valor: 0.00, ativo: true },
+    { id: 5, descricao: 'Internet Fibra & Telefonia', categoria: 'Comunicação', dia: 20, valor: 0.00, ativo: true },
+    { id: 6, descricao: 'Financiamento de Veículo (1)', categoria: 'Transporte', dia: 1, valor: 435.00, ativo: true },
+    { id: 7, descricao: 'Financiamento de Veículo (2)', categoria: 'Transporte', dia: 15, valor: 435.00, ativo: true },
+    { id: 8, descricao: 'Seguros em Geral', categoria: 'Saúde', dia: 30, valor: 300.00, ativo: true },
+    { id: 9, descricao: 'Assinaturas de Streaming', categoria: 'Lazer', dia: 8, valor: 0.00, ativo: true },
+    { id: 10, descricao: 'Academia & Atividades', categoria: 'Saúde & Fitness', dia: 14, valor: 0.00, ativo: true },
+    { id: 11, descricao: 'Meta Cartão', categoria: 'Despesas Variáveis', dia: 9, valor: 1000.00, ativo: true },
+    { id: 12, descricao: 'Pret', categoria: 'Moradia', dia: 25, valor: 322.00, ativo: true }
+  ],
+  lancamentosVariaveis: [
+    { id: 1, data: '2026-12-09', descricao: 'Ajustement Fatura Cartão - Dez', tipo: 'DESPESA_VARIAVEL', valor: -1000.00 },
+    { id: 2, data: '2026-12-10', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
+    { id: 3, data: '2027-01-07', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
+    { id: 4, data: '2027-01-07', descricao: 'Ajustement Payé noel', tipo: 'DESPESA_VARIAVEL', valor: 455.00 },
+    { id: 5, data: '2027-01-09', descricao: 'Ajustement Fatura Cartão - Jan', tipo: 'DESPESA_VARIAVEL', valor: 524.00 },
+    { id: 6, data: '2027-02-04', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
+    { id: 7, data: '2027-02-09', descricao: 'Ajustement Fatura Cartão - Fev', tipo: 'DESPESA_VARIAVEL', valor: 200.00 },
+    { id: 8, data: '2027-03-04', descricao: 'Aporte Programado na Poupança', tipo: 'DEPOSITO_POUPANCA', valor: 300.00 },
+    { id: 9, data: '2027-03-15', descricao: "Retour d'impots", tipo: 'RECEITA_EXTRA', valor: 3000.00 }
+  ]
+};
+
+let estado = carregarEstado();
+let abaAtual = 'resumo';
+
+function carregarEstado() {
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (salvo) return JSON.parse(salvo);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DADOS_PADRAO));
+}
+
+function salvarEstado() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+}
+
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ==========================================
+// 3. UTILITÁRIOS DE DATA E MOEDA
+// ==========================================
+function parseISODate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function toISODate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addDays(date, days) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  return d;
+}
+
+function formatarMoeda(v) {
+  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarDataBR(isoStr) {
+  const d = parseISODate(isoStr);
+  const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} (${diasSem[d.getDay()]})`;
+}
+
+// ==========================================
+// 4. MOTOR DE PROJEÇÃO (365 DIAS)
+// ==========================================
+function calcularProjecao() {
+  const p = estado.parametros;
+  const inicio = parseISODate(p.dataInicio);
+  const primeiroSal = parseISODate(p.dataPrimeiroSalario);
+  const fim = addDays(inicio, 365);
+
+  // Datas de salário a cada 14 dias
+  const mapaSalarios = new Set();
+  const listaSalarios = [];
+  let curSal = new Date(primeiroSal);
+  let ciclo = 1;
+  while (curSal <= fim) {
+    const iso = toISODate(curSal);
+    mapaSalarios.add(iso);
+    listaSalarios.push({ ciclo: ciclo++, data: iso, valor: Number(p.salarioQuinzenal) });
+    curSal = addDays(curSal, 14);
+  }
+
+  let saldoConta = Number(p.saldoInicialConta);
+  let saldoPoupanca = Number(p.saldoInicialPoupanca);
+  const dias = [];
+
+  for (let i = 0; i < 365; i++) {
+    const dataObj = addDays(inicio, i);
+    const iso = toISODate(dataObj);
+    const diaMes = dataObj.getDate();
+
+    const salarioDia = mapaSalarios.has(iso) ? Number(p.salarioQuinzenal) : 0;
+
+    // Contas fixas ativas do dia
+    const fixasDia = estado.contasFixas
+      .filter(c => c.ativo && Number(c.dia) === diaMes)
+      .reduce((acc, c) => acc + Number(c.valor), 0);
+
+    // Movimentações variáveis do dia
+    const movsDia = estado.lancamentosVariaveis.filter(m => m.data === iso);
+    let receitasExtras = 0, despesasVar = 0, depPoup = 0, resgPoup = 0;
+    movsDia.forEach(m => {
+      const val = Number(m.valor);
+      if (m.tipo === 'RECEITA_EXTRA') receitasExtras += val;
+      else if (m.tipo === 'DESPESA_VARIAVEL') despesasVar += val;
+      else if (m.tipo === 'DEPOSITO_POUPANCA') depPoup += val;
+      else if (m.tipo === 'RESGATE_POUPANCA') resgPoup += val;
+    });
+
+    const fluxoLiquido = (salarioDia + receitasExtras + resgPoup) - (fixasDia + despesasVar + depPoup);
+    saldoConta += fluxoLiquido;
+    saldoPoupanca += (depPoup - resgPoup);
+    const patrimonioTotal = saldoConta + saldoPoupanca;
+
+    dias.push({
+      iso,
+      salarioDia,
+      receitasExtras,
+      fixasDia,
+      despesasVar,
+      depPoup,
+      resgPoup,
+      fluxoLiquido,
+      saldoConta,
+      saldoPoupanca,
+      patrimonioTotal
+    });
+  }
+
+  // Agrupamento Mensal
+  const mesesMap = new Map();
+  const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  dias.forEach(d => {
+    const chave = d.iso.slice(0, 7); // YYYY-MM
+    if (!mesesMap.has(chave)) {
+      const [ano, mes] = chave.split('-').map(Number);
+      mesesMap.set(chave, {
+        chave,
+        label: `${nomesMeses[mes - 1]}/${ano}`,
+        salarios: 0,
+        extras: 0,
+        fixas: 0,
+        variaveis: 0,
+        aportePoup: 0,
+        saldoConta: 0,
+        saldoPoupanca: 0,
+        patrimonio: 0
+      });
+    }
+    const m = mesesMap.get(chave);
+    m.salarios += d.salarioDia;
+    m.extras += d.receitasExtras;
+    m.fixas += d.fixasDia;
+    m.variaveis += d.despesasVar;
+    m.aportePoup += (d.depPoup - d.resgPoup);
+    m.saldoConta = d.saldoConta;
+    m.saldoPoupanca = d.saldoPoupanca;
+    m.patrimonio = d.patrimonioTotal;
+  });
+
+  return { dias, meses: Array.from(mesesMap.values()), listaSalarios };
+}
+
+// ==========================================
+// 5. RENDERIZAÇÃO DA INTERFACE
+// ==========================================
+function renderizarTudo() {
+  const { dias, meses, listaSalarios } = calcularProjecao();
+  const ultimo = dias[dias.length - 1];
+  const econAnual = ultimo.saldoPoupanca - Number(estado.parametros.saldoInicialPoupanca);
+
+  // KPIs
+  const kpiConta = document.getElementById('kpi-conta');
+  kpiConta.textContent = formatarMoeda(ultimo.saldoConta);
+  kpiConta.className = 'kpi-value ' + (ultimo.saldoConta < 0 ? 'text-red' : 'text-green');
+
+  document.getElementById('kpi-poupanca').textContent = formatarMoeda(ultimo.saldoPoupanca);
+  document.getElementById('kpi-patrimonio').textContent = formatarMoeda(ultimo.patrimonioTotal);
+  document.getElementById('kpi-economia').textContent = `Variação da poupança no período: ${formatarMoeda(econAnual)}`;
+
+  // Gráfico Canvas
+  desenharGrafico(meses);
+
+  // Resumo Mensal
+  const elMeses = document.getElementById('lista-resumo-mensal');
+  elMeses.innerHTML = meses.map(m => `
+    <div class="item-card ${m.saldoConta < 0 ? 'negative' : ''}">
+      <div class="row-between">
+        <span class="item-title">${m.label.toUpperCase()}</span>
+        <span class="item-title" style="color:var(--primary)">Patrimônio: ${formatarMoeda(m.patrimonio)}</span>
+      </div>
+      <div class="row-between item-sub" style="margin-top:6px;">
+        <span>Entradas: <strong class="text-green">${formatarMoeda(m.salarios + m.extras)}</strong></span>
+        <span>Fixas: <strong class="text-red">-${formatarMoeda(m.fixas)}</strong></span>
+      </div>
+      <div class="row-between item-sub">
+        <span>Variáveis: <strong>${formatarMoeda(m.variaveis)}</strong></span>
+        <span>Saldo Conta: <strong class="${m.saldoConta < 0 ? 'text-red' : ''}">${formatarMoeda(m.saldoConta)}</strong></span>
+      </div>
+    </div>
+  `).join('');
+
+  // Projeção Diária
+  const apenasMov = document.getElementById('chk-apenas-mov').checked;
+  const diasFiltrados = apenasMov
+    ? dias.filter(d => d.fluxoLiquido !== 0 || d.depPoup !== 0 || d.resgPoup !== 0)
+    : dias;
+
+  const elDiario = document.getElementById('lista-projecao-diaria');
+  elDiario.innerHTML = diasFiltrados.map(d => {
+    const detalhes = [];
+    if (d.salarioDia > 0) detalhes.push(`<span class="badge badge-green">+Salário ${formatarMoeda(d.salarioDia)}</span>`);
+    if (d.receitasExtras > 0) detalhes.push(`<span class="badge badge-green">+Extra ${formatarMoeda(d.receitasExtras)}</span>`);
+    if (d.fixasDia > 0) detalhes.push(`<span class="badge badge-red">-Fixas ${formatarMoeda(d.fixasDia)}</span>`);
+    if (d.despesasVar !== 0) detalhes.push(`<span class="badge badge-red">-Var ${formatarMoeda(d.despesasVar)}</span>`);
+    if (d.depPoup > 0) detalhes.push(`<span class="badge badge-blue">→Poupança ${formatarMoeda(d.depPoup)}</span>`);
+    if (d.resgPoup > 0) detalhes.push(`<span class="badge badge-blue">←Resgate ${formatarMoeda(d.resgPoup)}</span>`);
+
+    return `
+      <div class="item-card ${d.saldoConta < 0 ? 'negative' : ''}">
+        <div class="row-between">
+          <span class="item-title">${formatarDataBR(d.iso)}</span>
+          <span class="item-title ${d.saldoConta < 0 ? 'text-red' : 'text-green'}">Conta: ${formatarMoeda(d.saldoConta)}</span>
+        </div>
+        ${detalhes.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">${detalhes.join('')}</div>` : ''}
+        <div class="item-sub" style="margin-top:6px;">
+          Poupança: ${formatarMoeda(d.saldoPoupanca)} • Patrimônio: <strong>${formatarMoeda(d.patrimonioTotal)}</strong>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Contas Fixas
+  const totalFixas = estado.contasFixas.filter(c => c.ativo).reduce((s, c) => s + Number(c.valor), 0);
+  document.getElementById('total-fixas-ativas').textContent = formatarMoeda(totalFixas);
+
+  document.getElementById('lista-contas-fixas').innerHTML = estado.contasFixas.map(c => `
+    <div class="item-card" style="opacity:${c.ativo ? '1' : '0.55'}">
+      <div class="row-between">
+        <div>
+          <div class="item-title">${c.descricao}</div>
+          <div class="item-sub">${c.dia > 0 ? 'Dia ' + c.dia : 'Sem dia definido'} • ${c.categoria}</div>
+          <div style="font-weight:700; color:var(--primary); margin-top:3px;">${formatarMoeda(Number(c.valor))}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label class="switch">
+            <input type="checkbox" ${c.ativo ? 'checked' : ''} onchange="toggleContaFixa(${c.id})">
+            <span class="slider"></span>
+          </label>
+          <button class="btn-danger-sm" onclick="excluirContaFixa(${c.id})">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Contas Variáveis
+  const totVarDesp = estado.lancamentosVariaveis.filter(v => v.tipo === 'DESPESA_VARIAVEL').reduce((s, v) => s + Number(v.valor), 0);
+  const totVarRec = estado.lancamentosVariaveis.filter(v => v.tipo === 'RECEITA_EXTRA').reduce((s, v) => s + Number(v.valor), 0);
+  document.getElementById('tot-var-desp').textContent = formatarMoeda(totVarDesp);
+  document.getElementById('tot-var-rec').textContent = formatarMoeda(totVarRec);
+
+  const labelsTipo = {
+    DESPESA_VARIAVEL: 'Despesa Variável',
+    RECEITA_EXTRA: 'Receita Extra',
+    DEPOSITO_POUPANCA: 'Depósito Poupança',
+    RESGATE_POUPANCA: 'Resgate Poupança'
+  };
+
+  const varsOrdenadas = [...estado.lancamentosVariaveis].sort((a, b) => a.data.localeCompare(b.data));
+  document.getElementById('lista-lancamentos-variaveis').innerHTML = varsOrdenadas.map(v => `
+    <div class="item-card">
+      <div class="row-between">
+        <div>
+          <div class="item-title">${v.descricao}</div>
+          <div class="item-sub">${formatarDataBR(v.data)} • ${labelsTipo[v.tipo]}</div>
+          <div style="font-weight:700; color:var(--primary); margin-top:3px;">${formatarMoeda(Number(v.valor))}</div>
+        </div>
+        <button class="btn-danger-sm" onclick="excluirVariavel(${v.id})">Excluir</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Config & Salários Quinzenais
+  document.getElementById('cfg-inicio').value = estado.parametros.dataInicio;
+  document.getElementById('cfg-primeiro-salario').value = estado.parametros.dataPrimeiroSalario;
+  document.getElementById('cfg-salario').value = estado.parametros.salarioQuinzenal;
+  document.getElementById('cfg-saldo-conta').value = estado.parametros.saldoInicialConta;
+  document.getElementById('cfg-saldo-poupanca').value = estado.parametros.saldoInicialPoupanca;
+
+  document.getElementById('lista-salarios-quinzenais').innerHTML = listaSalarios.map(s => `
+    <div class="row-between" style="padding:7px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
+      <span><strong>#${s.ciclo}</strong> • ${formatarDataBR(s.data)}</span>
+      <span class="text-green" style="font-weight:700;">${formatarMoeda(s.valor)}</span>
+    </div>
+  `).join('');
+}
+
+// ==========================================
+// 6. GRÁFICO NATIVO EM CANVAS
+// ==========================================
+function desenharGrafico(meses) {
+  const canvas = document.getElementById('chartPatrimonio');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0) return;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = 180 * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width;
+  const h = 180;
+  const padL = 12, padR = 12, padT = 18, padB = 24;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const allVals = meses.flatMap(m => [m.patrimonio, m.saldoConta, m.saldoPoupanca, 0]);
+  const minV = Math.min(...allVals);
+  const maxV = Math.max(...allVals, 100);
+  const range = (maxV - minV) || 1;
+
+  const getX = (idx) => padL + (idx / Math.max(meses.length - 1, 1)) * plotW;
+  const getY = (val) => padT + plotH - ((val - minV) / range) * plotH;
+
+  // Linha Zero
+  const yZero = getY(0);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(padL, yZero);
+  ctx.lineTo(w - padR, yZero);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  function drawLine(key, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    meses.forEach((m, i) => {
+      const x = getX(i);
+      const y = getY(m[key]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  drawLine('saldoPoupanca', '#f59e0b', 2);
+  drawLine('saldoConta', '#3b82f6', 2);
+  drawLine('patrimonio', '#0f766e', 3);
+
+  // Rótulos X
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  meses.forEach((m, i) => {
+    if (i % 2 === 0 || i === meses.length - 1) {
+      ctx.fillText(m.label.split('/')[0], getX(i), h - 6);
+    }
+  });
+}
+
+// ==========================================
+// 7. AÇÕES DO USUÁRIO
+// ==========================================
+function mudarAba(nome, btn) {
+  abaAtual = nome;
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + nome).classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const fab = document.getElementById('fab-add');
+  if (nome === 'fixas' || nome === 'variaveis') fab.classList.add('visible');
+  else fab.classList.remove('visible');
+
+  if (nome === 'resumo') {
+    const { meses } = calcularProjecao();
+    setTimeout(() => desenharGrafico(meses), 20);
+  }
+}
+
+function abrirModalAtual() {
+  if (abaAtual === 'fixas') {
+    document.getElementById('modal-fixa').classList.add('open');
+  } else if (abaAtual === 'variaveis') {
+    document.getElementById('var-data').value = estado.parametros.dataInicio;
+    document.getElementById('modal-variavel').classList.add('open');
+  }
+}
+
+function fecharModais() {
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+}
+
+function adicionarContaFixa() {
+  const desc = document.getElementById('fixa-desc').value.trim();
+  const cat = document.getElementById('fixa-cat').value.trim() || 'Geral';
+  const dia = parseInt(document.getElementById('fixa-dia').value, 10) || 1;
+  const valor = parseFloat(document.getElementById('fixa-valor').value);
+  if (!desc || isNaN(valor)) return alert('Preencha descrição e valor.');
+
+  const nextId = Math.max(0, ...estado.contasFixas.map(c => c.id)) + 1;
+  estado.contasFixas.push({ id: nextId, descricao: desc, categoria: cat, dia: Math.min(31, Math.max(1, dia)), valor, ativo: true });
+  salvarEstado();
+  renderizarTudo();
+  fecharModais();
+  document.getElementById('fixa-desc').value = '';
+  document.getElementById('fixa-valor').value = '';
+  mostrarToast('Conta fixa adicionada!');
+}
+
+function toggleContaFixa(id) {
+  const c = estado.contasFixas.find(x => x.id === id);
+  if (c) {
+    c.ativo = !c.ativo;
+    salvarEstado();
+    renderizarTudo();
+  }
+}
+
+function excluirContaFixa(id) {
+  estado.contasFixas = estado.contasFixas.filter(c => c.id !== id);
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Conta removida');
+}
+
+function adicionarLancamentoVariavel() {
+  const data = document.getElementById('var-data').value;
+  const desc = document.getElementById('var-desc').value.trim();
+  const tipo = document.getElementById('var-tipo').value;
+  const valor = parseFloat(document.getElementById('var-valor').value);
+  if (!data || !desc || isNaN(valor)) return alert('Preencha data, descrição e valor.');
+
+  const nextId = Math.max(0, ...estado.lancamentosVariaveis.map(v => v.id)) + 1;
+  estado.lancamentosVariaveis.push({ id: nextId, data, descricao: desc, tipo, valor });
+  salvarEstado();
+  renderizarTudo();
+  fecharModais();
+  document.getElementById('var-desc').value = '';
+  document.getElementById('var-valor').value = '';
+  mostrarToast('Lançamento adicionado!');
+}
+
+function excluirVariavel(id) {
+  estado.lancamentosVariaveis = estado.lancamentosVariaveis.filter(v => v.id !== id);
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Lançamento removido');
+}
+
+function salvarConfiguracoes() {
+  estado.parametros = {
+    dataInicio: document.getElementById('cfg-inicio').value || '2026-11-26',
+    dataPrimeiroSalario: document.getElementById('cfg-primeiro-salario').value || '2026-11-26',
+    salarioQuinzenal: parseFloat(document.getElementById('cfg-salario').value) || 0,
+    saldoInicialConta: parseFloat(document.getElementById('cfg-saldo-conta').value) || 0,
+    saldoInicialPoupanca: parseFloat(document.getElementById('cfg-saldo-poupanca').value) || 0
+  };
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Projeção recalculada!');
+}
+
+function restaurarPadraoPlanilha() {
+  if (!confirm('Restaurar os dados originais da planilha? Isso apagará suas alterações locais.')) return;
+  estado = JSON.parse(JSON.stringify(DADOS_PADRAO));
+  salvarEstado();
+  renderizarTudo();
+  mostrarToast('Dados originais restaurados!');
+}
+
+function exportarJSON() {
+  const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_financas_365d_${toISODate(new Date())}.json`;
+  a.click();
+}
+
+function importarJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const obj = JSON.parse(ev.target.result);
+      if (obj.parametros && obj.contasFixas && obj.lancamentosVariaveis) {
+        estado = obj;
+        salvarEstado();
+        renderizarTudo();
+        mostrarToast('Backup restaurado com sucesso!');
+      } else {
+        alert('Arquivo de backup inválido.');
+      }
+    } catch (err) {
+      alert('Erro ao ler arquivo JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+window.addEventListener('resize', () => {
+  if (abaAtual === 'resumo') {
+    const { meses } = calcularProjecao();
+    desenharGrafico(meses);
+  }
+});
+
+// Inicializar
+renderizarTudo();
+</script>
+</body>
+</html>
