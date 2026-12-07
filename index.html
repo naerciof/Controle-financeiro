@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanças" />
-  <title>Projeção Financeira v3</title>
+  <title>Projeção Financeira v4</title>
   <link rel="manifest" id="manifest-placeholder" />
   <link rel="icon" id="icon-placeholder" type="image/svg+xml" />
   <style>
@@ -193,6 +193,10 @@
       background: #fff5f5;
       border-color: #fecaca;
     }
+    .item-card.past {
+      opacity: 0.72;
+      background: #f1f5f9;
+    }
     .row-between {
       display: flex;
       justify-content: space-between;
@@ -213,6 +217,7 @@
     .badge-blue { background: var(--blue-bg); color: var(--blue); }
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-gray { background: #e2e8f0; color: #475569; }
 
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
@@ -293,6 +298,7 @@
       display: inline-block;
       width: 44px;
       height: 24px;
+      flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -456,7 +462,6 @@
   <!-- ABA 1: RESUMO & CONSOLIDAÇÃO ANUAL         -->
   <!-- ========================================== -->
   <section id="tab-resumo" class="tab-section active">
-    <!-- Seletor de Período / Ano (Jan - Dez ou Todos os Dados) -->
     <div class="card" style="padding: 10px 14px;">
       <div class="row-between">
         <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Período de Análise:</span>
@@ -511,12 +516,24 @@
   <!-- ABA 2: FLUXO DIÁRIO DO PERÍODO             -->
   <!-- ========================================== -->
   <section id="tab-diario" class="tab-section">
-    <div class="card row-between" style="padding: 10px 14px;">
-      <span style="font-size:0.86rem; font-weight:600;">Apenas dias com movimentação</span>
-      <label class="switch">
-        <input type="checkbox" id="chk-apenas-mov" checked onchange="renderizarTudo()">
-        <span class="slider"></span>
-      </label>
+    <div class="card" style="padding: 10px 14px;">
+      <div class="row-between" style="padding-bottom: 8px; border-bottom: 1px solid var(--border);">
+        <span style="font-size:0.85rem; font-weight:600;">Apenas dias com movimentação</span>
+        <label class="switch">
+          <input type="checkbox" id="chk-apenas-mov" checked onchange="renderizarTudo()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row-between" style="padding-top: 8px;">
+        <div>
+          <span style="font-size:0.85rem; font-weight:600;">Mostrar datas já passadas</span>
+          <div id="sub-datas-passadas" style="font-size:0.73rem; color:var(--muted);">Ocultas por padrão</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-mostrar-passadas" onchange="renderizarTudo()">
+          <span class="slider"></span>
+        </label>
+      </div>
     </div>
     <div id="lista-projecao-diaria"></div>
   </section>
@@ -528,26 +545,31 @@
     <!-- Filtro 1: Tipo de Lançamento -->
     <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase;">1. Filtrar por Categoria</div>
     <div class="pills" id="filtro-movimentos">
-      <button class="pill active" onclick="setFiltroMov('TODOS', this)">Todos</button>
-      <button class="pill" onclick="setFiltroMov('ENTRADA_FIXA', this)">Entradas Fixas</button>
-      <button class="pill" onclick="setFiltroMov('SAIDA_FIXA', this)">Saídas Fixas</button>
-      <button class="pill" onclick="setFiltroMov('ENTRADA_VARIAVEL', this)">Entradas Variáveis</button>
-      <button class="pill" onclick="setFiltroMov('SAIDA_VARIAVEL', this)">Saídas Variáveis</button>
-      <button class="pill" onclick="setFiltroMov('DEPOSITO_POUPANCA', this)">Depósitos Poupança</button>
-      <button class="pill" onclick="setFiltroMov('RESGATE_POUPANCA', this)">Resgates Poupança</button>
+      <button class="pill active" data-tipo="TODOS" onclick="setFiltroMov('TODOS', this)">Todos</button>
+      <button class="pill" data-tipo="ENTRADA_FIXA" onclick="setFiltroMov('ENTRADA_FIXA', this)">Entradas Fixas</button>
+      <button class="pill" data-tipo="SAIDA_FIXA" onclick="setFiltroMov('SAIDA_FIXA', this)">Saídas Fixas</button>
+      <button class="pill" data-tipo="ENTRADA_VARIAVEL" onclick="setFiltroMov('ENTRADA_VARIAVEL', this)">Entradas Variáveis</button>
+      <button class="pill" data-tipo="SAIDA_VARIAVEL" onclick="setFiltroMov('SAIDA_VARIAVEL', this)">Saídas Variáveis</button>
+      <button class="pill" data-tipo="DEPOSITO_POUPANCA" onclick="setFiltroMov('DEPOSITO_POUPANCA', this)">Depósitos Poupança</button>
+      <button class="pill" data-tipo="RESGATE_POUPANCA" onclick="setFiltroMov('RESGATE_POUPANCA', this)">Resgates Poupança</button>
     </div>
 
     <!-- Filtro 2: Agrupamento (Label) -->
     <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin:6px 0 4px 0; text-transform:uppercase;">2. Filtrar por Agrupamento (Clique para isolar)</div>
     <div class="pills" id="filtro-grupos-pills"></div>
 
-    <!-- Gerenciamento em Lote por Grupo (Label) -->
-    <div class="card" style="padding: 12px 14px; margin-top: 6px;">
-      <div class="card-title" style="margin-bottom: 6px;">
-        <span>Agrupamentos Recorrentes</span>
-        <span style="font-size:0.74rem; color:var(--muted); font-weight:normal;">Editar ou excluir série</span>
+    <!-- Gerenciamento em Lote por Grupo (Colapsável — oculto por padrão) -->
+    <div class="card" style="padding: 11px 14px; margin-top: 6px;">
+      <div class="row-between" style="cursor:pointer;" onclick="toggleBlocoGrupos()">
+        <div>
+          <span style="font-size:0.88rem; font-weight:700;" id="titulo-bloco-grupos">Agrupamentos Recorrentes</span>
+          <div style="font-size:0.73rem; color:var(--muted);" id="sub-bloco-grupos">Toque para expandir e editar séries</div>
+        </div>
+        <button type="button" class="btn-icon-sm" id="btn-toggle-grupos">Expandir ▾</button>
       </div>
-      <div id="lista-grupos-recorrentes"></div>
+      <div id="conteudo-bloco-grupos" style="display:none; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 6px;">
+        <div id="lista-grupos-recorrentes"></div>
+      </div>
     </div>
 
     <div class="row-between" style="margin: 12px 0 8px 0;">
@@ -611,9 +633,9 @@
 
     <div class="card" style="font-size:0.82rem; color:var(--muted); line-height:1.45;">
       <strong style="color:var(--text);">Dicas de Uso:</strong><br/>
-      • <strong>Período Dinâmico & Anual:</strong> O app calcula automaticamente desde a data inicial até o último lançamento cadastrado (mesmo que passe de 1 ano) e permite consolidar qualquer ano de <strong>Janeiro a Dezembro</strong>.<br/>
-      • <strong>Edição em Cascata:</strong> Ao editar ou excluir uma ocorrência de um grupo recorrente, você escolhe entre aplicar apenas naquela data ou em <strong>todas as próximas ocorrências</strong> daquele grupo.<br/>
-      • <strong>Poupança Integrada:</strong> Depósitos e resgates na poupança são lançamentos avulsos (sem recorrência) gerenciáveis tanto na aba <em>Lançamentos</em> quanto na aba <em>Poupança</em>.
+      • <strong>Alterar Duração da Recorrência:</strong> Ao editar um grupo recorrente, você pode aumentar ou reduzir a quantidade de parcelas/ocorrências (Y vezes) ou alterar a data final da série.<br/>
+      • <strong>Escopo de Alteração no Grupo:</strong> Ao modificar um grupo recorrente, o app pergunta se deseja aplicar as mudanças <strong>somente nas ocorrências futuras</strong> ou em <strong>todas as ocorrências</strong>.<br/>
+      • <strong>Resumo Diário Limpo:</strong> Datas anteriores a hoje ficam ocultas automaticamente no Diário, com um interruptor rápido caso queira revisá-las.
     </div>
   </section>
 </div>
@@ -728,7 +750,7 @@
       </div>
     </div>
 
-    <!-- Opção de aplicar nas próximas ocorrências (visível se pertencer a um grupo recorrente) -->
+    <!-- Opção de aplicar nas próximas ocorrências -->
     <div id="edit-box-escopo" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
       <label style="color:var(--text); margin-bottom:6px;">Este item faz parte de um grupo recorrente. Onde aplicar?</label>
       <select id="edit-item-escopo">
@@ -762,29 +784,66 @@
 </div>
 
 <!-- ========================================== -->
-<!-- MODAL: EDITAR GRUPO INTEIRO (LABEL)        -->
+<!-- MODAL: EDITAR GRUPO COMPLETO (COM DURAÇÃO E ESCOPO) -->
 <!-- ========================================== -->
 <div id="modal-editar-grupo" class="modal-backdrop" onclick="if(event.target===this) fecharModais()">
   <div class="modal-sheet">
     <div class="row-between" style="margin-bottom:12px;">
-      <strong style="font-size:1.05rem;">Editar Agrupamento Completo</strong>
+      <strong style="font-size:1.05rem;">Editar Agrupamento Recorrente</strong>
       <button class="btn-danger-sm" onclick="fecharModais()">Fechar</button>
     </div>
     <input type="hidden" id="edit-grupo-nome-antigo" />
+
+    <div class="form-group">
+      <label>Escopo da Alteração</label>
+      <select id="edit-grupo-escopo" onchange="atualizarResumoDuracaoGrupo()">
+        <option value="FUTURAS">Somente ocorrências futuras (a partir de hoje)</option>
+        <option value="TODAS">Todas as ocorrências (passadas e futuras)</option>
+      </select>
+    </div>
+
     <div class="form-group">
       <label>Nome do Agrupamento (Label)</label>
       <input type="text" id="edit-grupo-nome-novo" />
     </div>
-    <div class="form-group">
-      <label>Novo Valor para TODAS as ocorrências do grupo (R$)</label>
-      <input type="number" step="0.01" id="edit-grupo-valor" placeholder="Deixe vazio para manter os valores atuais" />
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Novo Valor (R$, opcional)</label>
+        <input type="number" step="0.01" id="edit-grupo-valor" placeholder="Manter atual" />
+      </div>
+      <div class="form-group">
+        <label>Ajustar Dia do Mês (1–31)</label>
+        <input type="number" min="1" max="31" id="edit-grupo-dia" placeholder="Opcional" />
+      </div>
     </div>
-    <div class="form-group">
-      <label>Ajustar Dia do Mês de todas as ocorrências (1 a 31, opcional)</label>
-      <input type="number" min="1" max="31" id="edit-grupo-dia" placeholder="Ex: 15 (deixe vazio para não alterar datas)" />
+
+    <!-- Alterar Quantidade de Ocorrências ou Data Final -->
+    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label style="color:var(--text);">Alterar Duração / Quantidade de Ocorrências</label>
+        <select id="edit-grupo-modo-duracao" onchange="toggleModoDuracaoGrupo()">
+          <option value="MANTER">Manter quantidade e data final atuais</option>
+          <option value="QTD">Definir número total de ocorrências (no escopo)</option>
+          <option value="DATA_FIM">Definir nova data final para a série</option>
+        </select>
+      </div>
+
+      <div id="edit-grupo-info-atual" style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;"></div>
+
+      <div class="form-group" id="edit-grupo-box-qtd" style="display:none; margin-bottom:0;">
+        <label>Quantidade de Ocorrências</label>
+        <input type="number" min="1" max="500" id="edit-grupo-qtd" />
+      </div>
+
+      <div class="form-group" id="edit-grupo-box-data-fim" style="display:none; margin-bottom:0;">
+        <label>Nova Data Final</label>
+        <input type="date" id="edit-grupo-data-fim" />
+      </div>
     </div>
-    <button class="btn" onclick="salvarEdicaoGrupo()">Aplicar em Todo o Grupo</button>
-    <button class="btn btn-outline" style="color:var(--red); border-color:#fecaca;" onclick="excluirGrupoAtual()">Excluir Todas as Ocorrências deste Grupo</button>
+
+    <button class="btn" onclick="salvarEdicaoGrupo()">Aplicar Alterações no Grupo</button>
+    <button class="btn btn-outline" style="color:var(--red); border-color:#fecaca;" onclick="excluirGrupoAtual()">Excluir Ocorrências deste Grupo</button>
   </div>
 </div>
 
@@ -836,7 +895,7 @@ document.getElementById('manifest-placeholder').href = URL.createObjectURL(new B
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const swCode = `
-    const CACHE = 'financas-v3';
+    const CACHE = 'financas-v4';
     self.addEventListener('install', e => {
       e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
       self.skipWaiting();
@@ -878,6 +937,10 @@ function toISODate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function getHojeISO() {
+  return toISODate(new Date());
+}
+
 function addDays(date, days) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
@@ -901,9 +964,9 @@ function formatarDataBR(isoStr) {
 }
 
 // ==========================================
-// 3. DADOS INICIAIS UNIFICADOS (INCLUI POUPANÇA)
+// 3. DADOS INICIAIS UNIFICADOS
 // ==========================================
-const STORAGE_KEY = 'financas_v3_data';
+const STORAGE_KEY = 'financas_v4_data';
 
 function criarEstadoPadraoPlanilha() {
   let nextId = 1;
@@ -916,6 +979,7 @@ function criarEstadoPadraoPlanilha() {
       id: nextId++,
       tipo: 'ENTRADA_FIXA',
       grupo: 'Salário Quinzenal',
+      freq: 'QUINZENAL',
       descricao: `Salário Quinzenal #${i + 1}`,
       data: toISODate(addDays(inicioSal, i * 14)),
       valor: 2000.00
@@ -946,6 +1010,7 @@ function criarEstadoPadraoPlanilha() {
           id: nextId++,
           tipo: 'SAIDA_FIXA',
           grupo: f.grupo,
+          freq: 'MENSAL',
           descricao: f.grupo,
           data: toISODate(dt),
           valor: f.valor
@@ -1005,11 +1070,12 @@ let estado = carregarEstado();
 let abaAtual = 'resumo';
 let filtroMovAtual = 'TODOS';
 let filtroGrupoAtual = 'TODOS';
-let periodoAnoSelecionado = 'TODOS'; // 'TODOS' ou string do ano ex: '2027'
+let periodoAnoSelecionado = 'TODOS';
+let blocoGruposExpandido = false;
 
 function carregarEstado() {
   try {
-    const salvo = localStorage.getItem(STORAGE_KEY);
+    const salvo = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('financas_v3_data');
     if (salvo) return JSON.parse(salvo);
   } catch (e) {}
   return criarEstadoPadraoPlanilha();
@@ -1033,8 +1099,7 @@ function calcularProjecaoDinamica() {
   const p = estado.parametros;
   const inicio = parseISODate(p.dataInicio);
 
-  // Descobrir a data máxima onde existem dados (não engessado em 365 dias)
-  let maxData = addDays(inicio, 30); // mínimo de 1 mês
+  let maxData = addDays(inicio, 30);
   estado.movimentos.forEach(m => {
     if (m.data) {
       const dt = parseISODate(m.data);
@@ -1042,7 +1107,6 @@ function calcularProjecaoDinamica() {
     }
   });
 
-  // Se o usuário selecionou um ano específico (ex: 2027), garantir que o cálculo cubra até 31/12 daquele ano se houver dados até lá
   const totalDias = Math.max(1, Math.round((maxData - inicio) / (1000 * 60 * 60 * 24)) + 1);
 
   let saldoConta = Number(p.saldoInicialConta);
@@ -1121,12 +1185,10 @@ function calcularProjecaoDinamica() {
     a.mesesCobertos.add(d.iso.slice(5, 7));
   });
 
-  // Filtrar dias conforme seleção (Todo o Período vs Ano específico Jan-Dez)
   const diasVisiveis = periodoAnoSelecionado === 'TODOS'
     ? todosOsDias
     : todosOsDias.filter(d => d.ano === periodoAnoSelecionado);
 
-  // Agrupamento Mensal dos dias visíveis
   const mesesMap = new Map();
   const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   diasVisiveis.forEach(d => {
@@ -1168,8 +1230,22 @@ function calcularProjecaoDinamica() {
 // ==========================================
 // 5. RENDERIZAÇÃO DA INTERFACE
 // ==========================================
+function atualizarPillsCategoriaUI() {
+  document.querySelectorAll('#filtro-movimentos .pill').forEach(p => {
+    if (p.dataset.tipo === filtroMovAtual) p.classList.add('active');
+    else p.classList.remove('active');
+  });
+}
+
+function toggleBlocoGrupos() {
+  blocoGruposExpandido = !blocoGruposExpandido;
+  document.getElementById('conteudo-bloco-grupos').style.display = blocoGruposExpandido ? 'block' : 'none';
+  document.getElementById('btn-toggle-grupos').textContent = blocoGruposExpandido ? 'Ocultar ▴' : 'Expandir ▾';
+}
+
 function renderizarTudo() {
   const { todosOsDias, diasVisiveis, meses, anos } = calcularProjecaoDinamica();
+  const hojeISO = getHojeISO();
 
   // Atualizar seletor de Anos
   const selAno = document.getElementById('select-periodo-ano');
@@ -1208,7 +1284,7 @@ function renderizarTudo() {
     document.getElementById('kpi-economia').textContent = `Resultado líquido acumulado em ${periodoAnoSelecionado}: ${formatarMoeda(varAno)}`;
   }
 
-  // Card de Consolidação Anual (exibido quando "Todo o Período" estiver ativo)
+  // Card de Consolidação Anual
   const boxAnual = document.getElementById('box-consolidacao-anual');
   if (periodoAnoSelecionado === 'TODOS') {
     boxAnual.style.display = 'block';
@@ -1258,34 +1334,51 @@ function renderizarTudo() {
     </div>
   `).join('');
 
-  // Lista Fluxo Diário
+  // Lista Fluxo Diário (esconde datas já passadas por padrão, permitindo visualizar pelo switch)
   const apenasMov = document.getElementById('chk-apenas-mov').checked;
-  const diasFiltrados = apenasMov
-    ? diasVisiveis.filter(d => d.fluxoConta !== 0 || d.depPoup !== 0 || d.resgPoup !== 0)
-    : diasVisiveis;
+  const mostrarPassadas = document.getElementById('chk-mostrar-passadas').checked;
 
-  document.getElementById('lista-projecao-diaria').innerHTML = diasFiltrados.map(d => {
-    const badges = [];
-    if (d.entFixa > 0) badges.push(`<span class="badge badge-green">+Ent.Fixa ${formatarMoeda(d.entFixa)}</span>`);
-    if (d.entVar > 0) badges.push(`<span class="badge badge-green">+Ent.Var ${formatarMoeda(d.entVar)}</span>`);
-    if (d.saiFixa > 0) badges.push(`<span class="badge badge-red">-Saí.Fixa ${formatarMoeda(d.saiFixa)}</span>`);
-    if (d.saiVar !== 0) badges.push(`<span class="badge badge-red">-Saí.Var ${formatarMoeda(d.saiVar)}</span>`);
-    if (d.depPoup > 0) badges.push(`<span class="badge badge-blue">→Poupança ${formatarMoeda(d.depPoup)}</span>`);
-    if (d.resgPoup > 0) badges.push(`<span class="badge badge-purple">←Resgate ${formatarMoeda(d.resgPoup)}</span>`);
+  const qtdPassadas = diasVisiveis.filter(d => d.iso < hojeISO && (!apenasMov || d.fluxoConta !== 0 || d.depPoup !== 0 || d.resgPoup !== 0)).length;
+  document.getElementById('sub-datas-passadas').textContent = mostrarPassadas
+    ? `Exibindo todas (${qtdPassadas} datas anteriores a hoje)`
+    : `${qtdPassadas} datas anteriores a hoje ocultas`;
 
-    return `
-      <div class="item-card ${d.saldoConta < 0 ? 'negative' : ''}">
-        <div class="row-between">
-          <span class="item-title">${formatarDataBR(d.iso)}</span>
-          <span class="item-title ${d.saldoConta < 0 ? 'text-red' : 'text-green'}">Conta: ${formatarMoeda(d.saldoConta)}</span>
+  const diasFiltrados = diasVisiveis
+    .filter(d => mostrarPassadas || d.iso >= hojeISO)
+    .filter(d => !apenasMov || d.fluxoConta !== 0 || d.depPoup !== 0 || d.resgPoup !== 0);
+
+  if (diasFiltrados.length === 0) {
+    document.getElementById('lista-projecao-diaria').innerHTML = `<div class="card item-sub" style="text-align:center;">Nenhuma data futura com os filtros atuais. Ative "Mostrar datas já passadas" acima se desejar consultar o histórico.</div>`;
+  } else {
+    document.getElementById('lista-projecao-diaria').innerHTML = diasFiltrados.map(d => {
+      const isPassado = d.iso < hojeISO;
+      const isHoje = d.iso === hojeISO;
+      const badges = [];
+      if (d.entFixa > 0) badges.push(`<span class="badge badge-green">+Ent.Fixa ${formatarMoeda(d.entFixa)}</span>`);
+      if (d.entVar > 0) badges.push(`<span class="badge badge-green">+Ent.Var ${formatarMoeda(d.entVar)}</span>`);
+      if (d.saiFixa > 0) badges.push(`<span class="badge badge-red">-Saí.Fixa ${formatarMoeda(d.saiFixa)}</span>`);
+      if (d.saiVar !== 0) badges.push(`<span class="badge badge-red">-Saí.Var ${formatarMoeda(d.saiVar)}</span>`);
+      if (d.depPoup > 0) badges.push(`<span class="badge badge-blue">→Poupança ${formatarMoeda(d.depPoup)}</span>`);
+      if (d.resgPoup > 0) badges.push(`<span class="badge badge-purple">←Resgate ${formatarMoeda(d.resgPoup)}</span>`);
+
+      return `
+        <div class="item-card ${d.saldoConta < 0 ? 'negative' : ''} ${isPassado ? 'past' : ''}">
+          <div class="row-between">
+            <span class="item-title">
+              ${formatarDataBR(d.iso)}
+              ${isHoje ? '<span class="badge badge-green" style="margin-left:4px;">HOJE</span>' : ''}
+              ${isPassado ? '<span class="badge badge-gray" style="margin-left:4px;">PASSADO</span>' : ''}
+            </span>
+            <span class="item-title ${d.saldoConta < 0 ? 'text-red' : 'text-green'}">Conta: ${formatarMoeda(d.saldoConta)}</span>
+          </div>
+          ${badges.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">${badges.join('')}</div>` : ''}
+          <div class="item-sub" style="margin-top:6px;">
+            Poupança: ${formatarMoeda(d.saldoPoupanca)} • Patrimônio: <strong>${formatarMoeda(d.patrimonioTotal)}</strong>
+          </div>
         </div>
-        ${badges.length ? `<div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">${badges.join('')}</div>` : ''}
-        <div class="item-sub" style="margin-top:6px;">
-          Poupança: ${formatarMoeda(d.saldoPoupanca)} • Patrimônio: <strong>${formatarMoeda(d.patrimonioTotal)}</strong>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   // Agrupamentos (Labels)
   const gruposMap = new Map();
@@ -1300,10 +1393,11 @@ function renderizarTudo() {
     }
   });
 
-  // Validar se filtroGrupoAtual ainda existe
   if (filtroGrupoAtual !== 'TODOS' && !gruposMap.has(filtroGrupoAtual)) {
     filtroGrupoAtual = 'TODOS';
   }
+
+  atualizarPillsCategoriaUI();
 
   // Pills de Filtro por Agrupamento
   const elFiltroGrupos = document.getElementById('filtro-grupos-pills');
@@ -1315,10 +1409,10 @@ function renderizarTudo() {
       </button>
     `).join('');
 
-  // Datalist para autocomplete de grupos
   document.getElementById('datalist-grupos').innerHTML = gruposArr.map(g => `<option value="${g.nome}">`).join('');
 
-  // Card de Gerenciamento em Lote de Grupos
+  // Card Colapsável de Gerenciamento em Lote de Grupos
+  document.getElementById('titulo-bloco-grupos').textContent = `Agrupamentos Recorrentes (${gruposArr.length})`;
   const elGrupos = document.getElementById('lista-grupos-recorrentes');
   if (gruposArr.length === 0) {
     elGrupos.innerHTML = `<div class="item-sub">Nenhum agrupamento cadastrado.</div>`;
@@ -1341,7 +1435,7 @@ function renderizarTudo() {
     }).join('');
   }
 
-  // Lista de Ocorrências Individuais (6 Categorias + Filtro por Agrupamento)
+  // Lista de Ocorrências Individuais
   const metaTipos = {
     ENTRADA_FIXA: { label: 'Entrada Fixa', badge: 'badge-green', sinal: '+' },
     SAIDA_FIXA: { label: 'Saída Fixa', badge: 'badge-red', sinal: '-' },
@@ -1384,7 +1478,7 @@ function renderizarTudo() {
     `;
   }).join('');
 
-  // Aba Poupança / Economia (sincronizada com DEPOSITO_POUPANCA e RESGATE_POUPANCA)
+  // Aba Poupança / Economia
   const movsPoupanca = estado.movimentos
     .filter(m => m.tipo === 'DEPOSITO_POUPANCA' || m.tipo === 'RESGATE_POUPANCA')
     .sort((a, b) => a.data.localeCompare(b.data));
@@ -1518,13 +1612,20 @@ function mudarAba(nome, btn) {
 
 function setFiltroMov(tipo, btn) {
   filtroMovAtual = tipo;
-  document.querySelectorAll('#filtro-movimentos .pill').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
   renderizarTudo();
 }
 
+// Ao selecionar um grupo, ajusta automaticamente a categoria pertinente para não abrir vazio
 function setFiltroGrupo(nomeGrupo) {
-  filtroGrupoAtual = (filtroGrupoAtual === nomeGrupo && nomeGrupo !== 'TODOS') ? 'TODOS' : nomeGrupo;
+  if (filtroGrupoAtual === nomeGrupo || nomeGrupo === 'TODOS') {
+    filtroGrupoAtual = 'TODOS';
+  } else {
+    filtroGrupoAtual = nomeGrupo;
+    const exemplo = estado.movimentos.find(m => m.grupo === nomeGrupo);
+    if (exemplo && filtroMovAtual !== 'TODOS' && filtroMovAtual !== exemplo.tipo) {
+      filtroMovAtual = exemplo.tipo;
+    }
+  }
   renderizarTudo();
 }
 
@@ -1621,6 +1722,7 @@ function salvarNovoLancamento() {
         id: nextId++,
         tipo,
         grupo,
+        freq,
         descricao: datasGeradas.length > 1 ? `${desc} (${idx + 1}/${datasGeradas.length})` : desc,
         data: toISODate(dt),
         valor
@@ -1634,7 +1736,7 @@ function salvarNovoLancamento() {
   fecharModais();
 }
 
-// --- EDITAR OCORRÊNCIA (COM OPÇÃO DE APLICAR NAS PRÓXIMAS) ---
+// --- EDITAR OCORRÊNCIA INDIVIDUAL ---
 function abrirModalEditarItem(id) {
   const item = estado.movimentos.find(m => m.id === id);
   if (!item) return;
@@ -1648,7 +1750,6 @@ function abrirModalEditarItem(id) {
 
   document.getElementById('edit-box-grupo').style.display = isFixo ? 'block' : 'none';
 
-  // Verifica se há ocorrências futuras no mesmo grupo
   const temProximas = isFixo && item.grupo && estado.movimentos.some(
     m => m.id !== item.id && m.grupo === item.grupo && m.data >= item.data
   );
@@ -1679,7 +1780,6 @@ function salvarEdicaoItem() {
   const grupoOriginal = item.grupo;
 
   if (escopo === 'PROXIMOS' && grupoOriginal) {
-    // Calcular deslocamento de dias caso a data também tenha sido alterada
     const diffDias = Math.round((parseISODate(novaData) - parseISODate(dataOriginal)) / (1000 * 60 * 60 * 24));
     let count = 0;
 
@@ -1710,7 +1810,7 @@ function salvarEdicaoItem() {
   fecharModais();
 }
 
-// --- EXCLUIR OCORRÊNCIA (COM OPÇÃO DE EXCLUIR PRÓXIMAS) ---
+// --- EXCLUIR OCORRÊNCIA ---
 function iniciarExclusaoItem(id) {
   const item = estado.movimentos.find(m => m.id === id);
   if (!item) return;
@@ -1755,58 +1855,196 @@ function confirmarExclusaoItem(escopo) {
   fecharModais();
 }
 
-// --- EDITAR / EXCLUIR GRUPO INTEIRO ---
+// --- EDITAR GRUPO COMPLETO (COM ESCOPO FUTURAS/TODAS E ALTERAÇÃO DE DURAÇÃO) ---
+function inferirFrequenciaGrupo(itens) {
+  if (itens[0] && itens[0].freq) return itens[0].freq;
+  if (itens.length >= 2) {
+    const diff = Math.round((parseISODate(itens[1].data) - parseISODate(itens[0].data)) / (1000 * 60 * 60 * 24));
+    if (diff >= 12 && diff <= 16) return 'QUINZENAL';
+    if (diff >= 6 && diff <= 8) return 'SEMANAL';
+  }
+  return 'MENSAL';
+}
+
+function avancarDataPorFreq(baseDate, step, freq) {
+  if (freq === 'QUINZENAL') return addDays(baseDate, step * 14);
+  if (freq === 'SEMANAL') return addDays(baseDate, step * 7);
+  return addMonthsClamp(baseDate, step);
+}
+
 function abrirModalEditarGrupo(nomeGrupo) {
   document.getElementById('edit-grupo-nome-antigo').value = nomeGrupo;
   document.getElementById('edit-grupo-nome-novo').value = nomeGrupo;
   document.getElementById('edit-grupo-valor').value = '';
   document.getElementById('edit-grupo-dia').value = '';
+  document.getElementById('edit-grupo-escopo').value = 'FUTURAS';
+  document.getElementById('edit-grupo-modo-duracao').value = 'MANTER';
+  toggleModoDuracaoGrupo();
+  atualizarResumoDuracaoGrupo();
   document.getElementById('modal-editar-grupo').classList.add('open');
+}
+
+function toggleModoDuracaoGrupo() {
+  const modo = document.getElementById('edit-grupo-modo-duracao').value;
+  document.getElementById('edit-grupo-box-qtd').style.display = modo === 'QTD' ? 'block' : 'none';
+  document.getElementById('edit-grupo-box-data-fim').style.display = modo === 'DATA_FIM' ? 'block' : 'none';
+}
+
+function atualizarResumoDuracaoGrupo() {
+  const nome = document.getElementById('edit-grupo-nome-antigo').value;
+  const escopo = document.getElementById('edit-grupo-escopo').value;
+  const hojeISO = getHojeISO();
+
+  const todosDoGrupo = estado.movimentos
+    .filter(m => m.grupo === nome)
+    .sort((a, b) => a.data.localeCompare(b.data));
+
+  const alvo = escopo === 'FUTURAS'
+    ? todosDoGrupo.filter(m => m.data >= hojeISO)
+    : todosDoGrupo;
+
+  const infoEl = document.getElementById('edit-grupo-info-atual');
+  if (alvo.length > 0) {
+    infoEl.textContent = `No escopo selecionado: ${alvo.length} ocorrências (de ${formatarDataBR(alvo[0].data).slice(0, 10)} até ${formatarDataBR(alvo[alvo.length - 1].data).slice(0, 10)}).`;
+    document.getElementById('edit-grupo-qtd').value = alvo.length;
+    document.getElementById('edit-grupo-data-fim').value = alvo[alvo.length - 1].data;
+  } else {
+    infoEl.textContent = `Nenhuma ocorrência futura encontrada (total no grupo: ${todosDoGrupo.length}).`;
+    document.getElementById('edit-grupo-qtd').value = 1;
+    document.getElementById('edit-grupo-data-fim').value = hojeISO;
+  }
 }
 
 function salvarEdicaoGrupo() {
   const antigo = document.getElementById('edit-grupo-nome-antigo').value;
   const novoNome = document.getElementById('edit-grupo-nome-novo').value.trim();
+  const escopo = document.getElementById('edit-grupo-escopo').value;
   const novoValorStr = document.getElementById('edit-grupo-valor').value;
   const novoDiaStr = document.getElementById('edit-grupo-dia').value;
+  const modoDuracao = document.getElementById('edit-grupo-modo-duracao').value;
 
   if (!novoNome) return alert('O nome do grupo não pode ficar vazio.');
 
+  const hojeISO = getHojeISO();
+  const todosDoGrupo = estado.movimentos
+    .filter(m => m.grupo === antigo)
+    .sort((a, b) => a.data.localeCompare(b.data));
+
+  if (todosDoGrupo.length === 0) return fecharModais();
+
+  const passados = escopo === 'FUTURAS' ? todosDoGrupo.filter(m => m.data < hojeISO) : [];
+  let alvo = escopo === 'FUTURAS' ? todosDoGrupo.filter(m => m.data >= hojeISO) : [...todosDoGrupo];
+
   const novoValor = novoValorStr !== '' ? parseFloat(novoValorStr) : null;
   const novoDia = novoDiaStr !== '' ? Math.min(31, Math.max(1, parseInt(novoDiaStr, 10))) : null;
+  const freq = inferirFrequenciaGrupo(todosDoGrupo);
+  const template = alvo[alvo.length - 1] || todosDoGrupo[todosDoGrupo.length - 1];
 
-  let count = 0;
-  estado.movimentos.forEach(m => {
-    if (m.grupo === antigo) {
-      m.grupo = novoNome;
-      if (novoValor !== null && !isNaN(novoValor)) m.valor = novoValor;
-      if (novoDia !== null && !isNaN(novoDia)) {
-        const dt = parseISODate(m.data);
-        const maxDia = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
-        dt.setDate(Math.min(novoDia, maxDia));
-        m.data = toISODate(dt);
-      }
-      count++;
+  // 1. Atualizar atributos existentes no escopo alvo
+  alvo.forEach(m => {
+    m.grupo = novoNome;
+    if (novoValor !== null && !isNaN(novoValor)) m.valor = novoValor;
+    if (novoDia !== null && !isNaN(novoDia)) {
+      const dt = parseISODate(m.data);
+      const maxDia = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+      dt.setDate(Math.min(novoDia, maxDia));
+      m.data = toISODate(dt);
     }
   });
+  alvo.sort((a, b) => a.data.localeCompare(b.data));
+
+  // 2. Ajustar duração (quantidade de ocorrências ou nova data final)
+  let nextId = Math.max(0, ...estado.movimentos.map(m => m.id)) + 1;
+  const dataAnchorStr = alvo.length > 0 ? alvo[0].data : (hojeISO > template.data ? hojeISO : template.data);
+  let dataAnchor = parseISODate(dataAnchorStr);
+  if (novoDia !== null && !isNaN(novoDia)) {
+    const maxDia = new Date(dataAnchor.getFullYear(), dataAnchor.getMonth() + 1, 0).getDate();
+    dataAnchor.setDate(Math.min(novoDia, maxDia));
+  }
+
+  if (modoDuracao === 'QTD') {
+    const novaQtd = Math.max(1, Math.min(500, parseInt(document.getElementById('edit-grupo-qtd').value, 10) || 1));
+    if (novaQtd < alvo.length) {
+      alvo = alvo.slice(0, novaQtd);
+    } else if (novaQtd > alvo.length) {
+      const valorBase = (novoValor !== null && !isNaN(novoValor)) ? novoValor : Number(template.valor);
+      for (let i = alvo.length; i < novaQtd; i++) {
+        const dt = avancarDataPorFreq(dataAnchor, i, freq);
+        alvo.push({
+          id: nextId++,
+          tipo: template.tipo,
+          grupo: novoNome,
+          freq,
+          descricao: `${novoNome} (${i + 1})`,
+          data: toISODate(dt),
+          valor: valorBase
+        });
+      }
+    }
+  } else if (modoDuracao === 'DATA_FIM') {
+    const dataFimStr = document.getElementById('edit-grupo-data-fim').value;
+    if (!dataFimStr) return alert('Informe a nova data final.');
+    const dataFim = parseISODate(dataFimStr);
+
+    // Mantém os que estão até dataFim
+    alvo = alvo.filter(m => m.data <= dataFimStr);
+
+    // Gera novas ocorrências se dataFim for posterior à última data atual
+    const valorBase = (novoValor !== null && !isNaN(novoValor)) ? novoValor : Number(template.valor);
+    let idx = alvo.length;
+    while (idx < 500) {
+      const dt = avancarDataPorFreq(dataAnchor, idx, freq);
+      if (dt > dataFim) break;
+      const dtIso = toISODate(dt);
+      if (!alvo.some(x => x.data === dtIso)) {
+        alvo.push({
+          id: nextId++,
+          tipo: template.tipo,
+          grupo: novoNome,
+          freq,
+          descricao: `${novoNome} (${idx + 1})`,
+          data: dtIso,
+          valor: valorBase
+        });
+      }
+      idx++;
+    }
+  }
+
+  // Reconstruir movimentos substituindo o grupo antigo
+  const outrosMovimentos = estado.movimentos.filter(m => m.grupo !== antigo);
+  estado.movimentos = [...outrosMovimentos, ...passados, ...alvo];
 
   if (filtroGrupoAtual === antigo) filtroGrupoAtual = novoNome;
 
   salvarEstado();
   renderizarTudo();
   fecharModais();
-  mostrarToast(`${count} ocorrências do grupo atualizadas!`);
+  mostrarToast(`Grupo "${novoNome}" atualizado (${passados.length + alvo.length} ocorrências)!`);
 }
 
 function excluirGrupoAtual() {
   const grupo = document.getElementById('edit-grupo-nome-antigo').value;
-  if (!confirm(`Excluir TODAS as ocorrências do grupo "${grupo}"?`)) return;
-  estado.movimentos = estado.movimentos.filter(m => m.grupo !== grupo);
-  if (filtroGrupoAtual === grupo) filtroGrupoAtual = 'TODOS';
+  const escopo = document.getElementById('edit-grupo-escopo').value;
+  const hojeISO = getHojeISO();
+
+  if (escopo === 'FUTURAS') {
+    if (!confirm(`Excluir somente as ocorrências FUTURAS do grupo "${grupo}"?`)) return;
+    estado.movimentos = estado.movimentos.filter(m => !(m.grupo === grupo && m.data >= hojeISO));
+    mostrarToast(`Ocorrências futuras de "${grupo}" excluídas!`);
+  } else {
+    if (!confirm(`Excluir TODAS as ocorrências (passadas e futuras) do grupo "${grupo}"?`)) return;
+    estado.movimentos = estado.movimentos.filter(m => m.grupo !== grupo);
+    mostrarToast(`Grupo "${grupo}" excluído!`);
+  }
+
+  if (!estado.movimentos.some(m => m.grupo === grupo) && filtroGrupoAtual === grupo) {
+    filtroGrupoAtual = 'TODOS';
+  }
+
   salvarEstado();
   renderizarTudo();
   fecharModais();
-  mostrarToast(`Grupo "${grupo}" excluído!`);
 }
 
 // --- CONFIGURAÇÕES ---
