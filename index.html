@@ -1698,7 +1698,9 @@ function renderizarTudo() {
         patrimonio: 0
       };
 
-      const itensHTML = gm.itens.map(m => {
+      const itensHTML = gm.itens.sort((a,b,c) => { var aorder = ['ENTRADA_FIXA','ENTRADA_VARIAVEL','RESGATE_POUPANCA','DEPOSITO_POUPANCA','SAIDA_FIXA','SAIDA_VARIAVEL']; 
+      var cdata = a.data.localeCompare(b.data);
+ return cdata == 0 ? (aorder.indexOf(a.tipo) == aorder.indexOf(b.tipo) ? 0 : aorder.indexOf(a.tipo) > aorder.indexOf(b.tipo) ? 1 : -1) : cdata;}).map(m => {
         const meta = metaTipos[m.tipo];
         const isPassado = m.data < hojeISO;
         return `
